@@ -162,3 +162,9 @@ The owner's word: "do both! yes to step 1, and look at the creeks! make sure not
 ## 14. Step 1 is done (2026-11-27)
 
 The report is `REPORT.md`; the third audit is `RESULTS_AUDIT.md` (pass with notes). The owner's choice of step 2 is open. Eight of the expectations of section 7 did not hold; the report lists them (its section 8).
+
+## 15. Step 2 is closed without a change (2026-11-28)
+
+The owner, 2026-11-28, about 10:20 am Eastern, in answer to the recommendation "Clock, step 2: do nothing and close it": "1. ok. make sure its well documented, so we can pick up frm there if that prob comes up again". Choice (c) of section 1: no log-only release, no change of the clock. The app keeps today's clock; the too-long clock is known and accepted, not fixed.
+
+The place to start if the problem comes up again is `CLOSEOUT.md` in this folder: what stays unfixed, why it was closed, why the log-only release was not chosen, when to reopen, how to pick up, and what a new attempt must not repeat.
