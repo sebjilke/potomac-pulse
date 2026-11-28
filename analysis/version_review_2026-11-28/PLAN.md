@@ -1,95 +1,114 @@
-# Plan: did the releases change the app's numbers? A direct test
+# Plan: what changed in November? The versions, the USGS numbers, the learning
 
-Plan version 1, 2026-11-28. Draft for the independent audit. Nothing is run before the audit, the rulings on it and the owner's confirmation.
+Plan version 2, 2026-11-28. Version 1 is kept as `PLAN_v1.md`. The independent audit is `PLAN_AUDIT.md` (verdict "proceed after changes": 3 blockers, 8 major, 3 minor). Section 9 holds the ruling on each. Nothing more is run before the owner's confirmation (section 10).
 
-On the owner's word of 2026-11-28: the app did a much better job before November; many small explanations, none convincing; review the version change history and its effects on the app. Facts: `FACTS.md` in this folder (one agent's work; its load-bearing claims are re-checked by the plan auditor, see section 8).
+On the owner's word of 2026-11-28: the app did a much better job before November; many small explanations, none convincing; review the version change history and its effects on the app. Facts: `FACTS.md` (release table, code history) as re-checked by the plan audit (`PLAN_AUDIT.md`, part A).
 
 ## 0. What the owner should know first
 
-- **The question this plan answers:** is anything the app shows, learns or counts different today from what the code of before November would have produced from the same river data? The answer comes from running both codes on the same data, not from reading release notes.
-- **What the fact sheet says so far (one agent's reading of the code history, being re-checked):**
-  1. The lines that compute the estimate have not changed since 18 June (v37.0). The exact test values pinned in June have never moved.
-  2. Two releases on 9 and 10 November changed the **scoring and the learning**: v37.21 (warm low-water checks are no longer thrown out) and v39.0 (large misses are no longer thrown out; they are counted and learned in limited steps). Before them, 54 of 493 scored estimates had been left out of the accuracy line and of the learning since May, among them 16 of the 24 scored during the October flood.
-  3. Several November releases changed **how the browser gets its readings** (10 and 17 November). Before 10 November the browser could show readings that were hours old.
-  4. On 13 November USGS rewrote five weeks of Point of Rocks readings in one batch; from one hour to the next the model's main input was 28 to 33% higher.
+- **The code question is settled.** The plan auditor ran the server's estimate code as it stood from 2 September to 9 November (v37.20) and as it stands today (v39.16) on the same river data: 126,042 hours from 2011 to 9 November, with no corrections and with the live corrections of 10 November. **Not one hour differs.** A reading of every release since June line by line, and the earlier study's byte comparison of the mid-November versions, say the same. So version 1's main question is answered, and a second "the code did not change" would not convince anyone by itself.
+- **What this plan now tests is "what did change".** The estimate depends on three things: the code (unchanged), the readings it is given, and the corrections it has learned. On 13 November USGS rewrote five weeks of Point of Rocks readings; the job saw its main input go from 1,420 to 1,780 cfs (+25%) between two runs. The test: replay October and November with today's code twice, once with the Point of Rocks numbers as the app saw them and once as if the corrected numbers had been there all along. If the bad fortnight is absent in the second replay, the step in the data caused it. If it is still there, it did not.
+- **And why it lasted ten days:** the path of the learned correction after the step, cell by cell.
+- **What the two November releases of the rules did** (v37.21 on 9 November, v39.0 on 10 November) is small and is measured exactly on November's own scored estimates. A correction of version 1 and of what the owner was told: the estimates that used to be thrown out were not "the worst misses"; they were those far from their cell's usual error, and 21 of 35 were off by less than 15%. "16 of 24" were the checks of 14 to 18 October, the recession after the flood; counting every check left out during the whole flood would have moved the accuracy line by 0.17 points.
 - **The weak spots, stated first:**
-  - The app kept no hourly record of its own numbers before 10 November. "How good was it in October" can only be rebuilt by replay, and the replay is not the live app (hourly values; readings one to two hours old; the scoring moment on an hourly grid).
-  - What the owner saw on his own screen was never logged. This plan cannot test it. It can only state what the browser's code did before and after.
-  - The test compares the server's code. If the two codes give the same numbers, that settles the server. It does not by itself explain why November felt worse; for that the report must also show the size of the USGS step and of the scoring change in the same units.
-- **Nothing in the app changes.** This is analysis only.
+  - There is no hourly record of the app's own numbers before 10 November. October can only be replayed, and a replay is not the live app (hourly values, readings one to two hours old, an hourly scoring grid, corrections learned since 2011 and not since 6 May).
+  - "As if the corrected numbers had been there all along" is a world that never existed. USGS's corrected record is itself provisional.
+  - What the owner saw on his own screen was never logged. The browser changed on 10, 12 and 17 November in ways that can alter the number on screen; this plan lists those changes from the code and cannot test them.
+- **Nothing in the app changes.** Analysis only.
 
 ## 1. Questions
 
-1. **The estimate.** From the same inputs, does the server code of before November give the same estimate as today's code, hour by hour?
-2. **The learning and the scoring.** Replayed over the same record, do the rules of before November (which threw out warm low-water checks and large misses) and today's rules give a different shown number, a different error against the river, and a different accuracy line?
-3. **November as it happened.** Fed with the scored estimates the live job actually logged from 11 to 28 November, what would the rules of before November have done: which checks would have been left out, how would the correction have moved, and what would the accuracy line have read?
-4. **Sizes, side by side.** How large is each of these in the same units: the effect of the code (questions 1 and 2), the scoring change, and the USGS step of 13 November as the job logged it?
+1. **The code.** Settled (section 0). The auditor's comparison is saved in this folder and re-run by a second party, so that the result does not rest on one run.
+2. **The step.** With today's code, what does the app show from 8 October to 28 November under (S) the Point of Rocks numbers as the app saw them and (R) the corrected numbers all along?
+3. **The ten days.** After the step, how did the correction move in each cell, how many scored estimates did each cell get, and what did the outage of 16 and 17 November cost?
+4. **The rules.** Put through the rules of before November, what would have happened to the scored estimates the live job logged from 11 to 28 November: how many left out, what correction, what number shown?
+5. **The screen.** Which releases changed the number on screen or how it reads, as facts from the code.
 
-## 2. The code versions compared
+Not in this plan (offered, run only on the owner's wish): the old rules against today's over the whole 15 years. Their live effect so far is close to zero (no estimate had been learned through the new outlier rule by 22 November).
 
-Four exports of the server's code (`netlify/functions/`), taken with `git archive` into a scratch folder; nothing is checked out and the working tree is not touched:
-- **A, v37.20** (`bfb2da9`): the server code that ran from 2 September to 9 November. This is "before November".
-- **B, v37.21** (`573d8eb`, 9 November): the low-water check gated.
-- **C, v39.0** (`4dc2ce6`, live 10 November): large misses learned and counted.
-- **D, v39.16** (the current code).
+## 2. Data
 
-The replay tool is the audited one of the clock build (`analysis/clock_build_2026-11-27/tools/replay_clock.mjs`, old clock), pointed at each export. The tool carries its own copy of the validation checks in two forms, "old" and "new"; the audit of this plan must confirm that "old" equals the checks of export A line by line and "new" those of export D, and say what form fits B and C. If an export lacks something the tool needs, the work stops and reports; nothing is patched to make it run.
+- **As the app saw it (S):** the hourly record on hand (`analysis/rising-limb-travel-backtest/hourly_backtest_data_v39.csv`, fetched 10 November, so it holds the Point of Rocks numbers from before the correction, to 9 November); from 10 November the readings the job logged hour by hour (`tick_log`), which carry the old numbers until the run of 13 November 19:00 UTC and the corrected ones after.
+- **Corrected all along (R):** the same, with Point of Rocks from 8 October taken from USGS's corrected record (the earlier study's frozen pulls to about 22 November; a new read-only pull from the public USGS service for the days after, and for the other gauges from 10 November on, with no key and nothing but gauge numbers, parameter codes and dates in the request).
+- **The job's log:** `tick_log`, `validation_log`, `bin_snapshot` to the hour of the export, by read-only queries saved with the files.
+- All input files get checksums; every built file has its script.
 
 ## 3. What is computed
 
-**Part 1, the estimate (question 1).** Each export's estimate function on every hour of the record (`analysis/rising-limb-travel-backtest/hourly_backtest_data_v39.csv`, 2011-12 to 2026-11-09, the numbers as they stood before USGS's correction), with the corrections switched off, so that only the estimate's own code is compared. Output: for each pair of exports, the number of hours where the raw estimate differs at all, the largest difference, and the first such hour. Expected from the code history: no difference between A, B, C and D.
+**Part 1, the code (recorded, re-run).** The auditor's comparison script is copied into this folder; a second party runs it again and saves the output: for exports A (`bfb2da9`) and D (current) the number of hours where any returned field differs. Expected: none.
 
-**Part 2, the rules (question 2).** Two full replays with learning: export A with the "old" checks, export D with the "new" checks; same record, same settings. Compared on the same hours:
-- the shown number: D minus A in percent (mean, median, 5th and 95th percentile, share of hours moving 5% or more), over all hours and on hours when Little Falls is rising;
-- the error of each against the river on common truths: the measured clock's central truth and the truth at the app's own clock (both as defined in the clock build's specification); mean absolute error, share badly low, share badly high; with intervals from resampling calendar months for the differences;
-- **the accuracy line each rule set would have shown:** the average error over the scored estimates that each rule set counts, and the number it leaves out, per year and for 6 May to 9 November 2026 (to set beside the live line, which read 7.28% on 9 November);
-- the same for the stretch 8 to 21 October 2026 (the October flood), where the old rules left out 16 of 24.
+**Part 5, the step (the main part).** The audited replay tool of the clock build (today's code, today's clock), run twice over the whole record, on input files S and R. The two files are identical before 8 October, so both runs share their history and their learned state up to that hour. Output, per day from 8 October to 28 November and per stretch (8 October to 13 November; 14 to 26 November; 27 and 28 November):
+- the number shown and the model before correction, as percent of Little Falls at the same hour and against Little Falls at the measured clock's central truth, under S and under R;
+- the applied correction and the three low-water cells' learned values over time, under S and under R, with the scored estimates each cell received;
+- the number of hourly runs lost in the outage of 16 and 17 November and the scored estimates that fell in it.
 
-**Part 3, November as it happened (question 3).** The 32 scored estimates of the live job from 11 to 28 November (`validation_log`), in order, with the correction cells as they stood on 11 November (`bin_snapshot`): put through the checks and the learning step of export A and of export D. Output per scored estimate: left out or counted under each rule set, the correction after it, and the accuracy line. This part is small enough to be checked by hand.
+**A check that can fail, before any reading:** from 10 November the replay under S is set beside what the live job logged. The model before correction must agree with the logged value within 3% at the median over the logged hours. If it does not, the replay does not describe the live app and no conclusion is drawn from it.
 
-**Part 4, sizes side by side (question 4).** One table in percent of Little Falls: the largest effect of the code from Parts 1 and 2; the effect of the scoring rules on the accuracy line; and the step in the model before correction on 13 and 14 November as the job logged it (from `tick_log`, daily medians, with the Point of Rocks reading and the Little Falls reading beside it).
+**Part 3, November under the old rules (exact).** The estimates, their timing and their raw errors do not depend on the corrections, so the same estimates would have been scored at the same times under any rules. In order, with the correction cells as they stood at the first snapshot (11 November 03:00 UTC), each scored estimate of the live job is put through the checks and the learning step of export A (the rules of before November) and of export D (today's). Per scored estimate: left out or counted, the correction after it, and the number that would have been shown at every hourly run (from the logged model value, the flow state and the Little Falls reading of that run). Wording fixed now: "the same estimates, scored at the same times; under the old rules this many would have been left out, the correction would have read X, the number shown Y."
+
+**Part 4, the screen (facts, untested).** From the code: v39.1 (before it, a saved copy of the readings was served first and the page refreshed every 15 minutes; after it, fresh readings), v39.7 (the page no longer waits for the learned corrections; if that call takes more than 10 seconds an uncorrected number is shown until it arrives), v39.13 (the browser's readings come through the app's own function); and the changes in how it reads: v39.0 (unusual points drawn solid in the 7-day chart and widening its scale), v39.1 (the age of the readings shown in colour), v39.3 (the cap note prints the model's number before the cap), v39.8 (one notice box).
 
 ## 4. How the result will be read (fixed before the numbers)
 
-- **"The estimate did not change"** if Part 1 finds no differing hour. If it finds any, the report lists them and their size; there is no tolerance.
-- **"The rules changed what is shown"** only if, in Part 2, the shown number differs by 2% or more on average on some group of hours, or the share of badly-low readings on rising hours differs with an interval that excludes zero. Otherwise: "the rules changed what is counted, not what is shown", with the numbers.
-- **"The accuracy line reads differently for the same performance"** if the two counting rules give lines that differ by half a point or more on the same replay.
-- Each reading can come out either way. The report gives the numbers whatever the label.
+For the stretch 14 to 26 November, the mean absolute error of the number shown against Little Falls at the same hour, under S and under R:
+- **"The step in the USGS numbers caused the bad fortnight"** if the error under R is less than half the error under S, and the fidelity check of Part 5 passes.
+- **"The step did not cause it"** if the error under R is at least four fifths of the error under S.
+- **In between** otherwise, with the numbers and no stronger label.
+
+Each reading can come out. Part 3 gets no label: its numbers are reported as they are, and its direction for the accuracy line is known in advance (rules that leave estimates out can only make the line read better; only the size is open).
 
 ## 5. What can make this wrong
 
-1. The replay is not the live app (hourly medians, readings one to two hours old, an hourly scoring grid; the browser is not replayed at all).
-2. The tool's copy of the checks could differ from an export's real checks. That is why the audit compares them line by line, and why Part 3 runs the exports' own functions where they can be called directly.
-3. The record used in Parts 1 and 2 ends on 9 November and holds the Point of Rocks numbers from before USGS's correction. That is right for comparing codes (the code does not know the date), and it means Parts 1 and 2 say nothing about the correction itself.
-4. Part 3 has 32 scored estimates. It shows what the old rules would have done with them, not what the river would have done.
-5. Old code may not run under the current tool without change. If so the plan stops there and reports.
-6. A difference found in Part 2 between A and D mixes two releases (v37.21 and v39.0); the replays of B and C in Part 1 do not separate their learning. If Part 2 finds a difference that matters, a follow-up separates them.
+1. The replay is not the live app; the fidelity check measures by how much from 10 November on, and nothing measures it before.
+2. The replay's corrections were learned since 2011; the live app's since 6 May. The comparison of S and R holds this equal on both sides, but the level of the error can differ from what the app showed.
+3. "Corrected all along" uses a record USGS may revise again.
+4. From 10 November the as-seen file takes one logged reading per hour where the record before it holds hourly medians.
+5. Part 3 starts from a snapshot of the cells; scored estimates between the snapshot and the first of the series are handled explicitly and counted.
+6. The browser is not tested at all.
 
 ## 6. Expected outcomes, written before the run (guesses)
 
-- Part 1: no differing hour between any two exports.
-- Part 2: the shown number differs little on most hours (well under 1% on average), more after large misses; the accuracy line under the old counting reads about one point better than under the new on the same replay.
-- Part 3: under the old rules four to six of the 32 scored estimates would have been left out (the low-water ones below 1,500 cfs and the two of 27 and 28 November), and the correction would have come back more slowly after 13 November.
-- Part 4: the USGS step is about 30 points of the model before correction; the code's effect is zero; the counting rules move the line by about a point.
+- Part 1: no differing hour.
+- Part 5: under S the error of the number shown is about 5% before 13 November and 12 to 18% from 14 to 26 November; under R it stays between 4 and 8% throughout, so the reading is "the step caused it". Under S the three low-water cells take about ten days to rise by 350 to 450 cfs, with about two scored estimates a day between them.
+- Part 3: under the old rules four to eight of the scored estimates would have been left out (those below 1,500 cfs and those of 27 and 28 November), and the correction would have come back more slowly.
+- The fidelity check passes.
 
-## 7. Data
+## 7. Verification and roles
 
-All on hand: the hourly record; the replay tool; the job's log since 10 November (`tick_log`, `validation_log`, `bin_snapshot`; read-only, saved with their queries and checksums as in the creek look); the code history in git.
+- **Part 1:** the script re-run by a second party; no analysts.
+- **Part 5:** one agent builds the two input files and runs the tool; an independent auditor checks the assembly (the hour of the switch, the checksums of every source, that S and R differ only in Point of Rocks from 8 October, that the tool is the audited one and its run on the existing input reproduces the existing replay byte for byte) and at least five of the newly pulled readings against the public USGS service. The daily tables are computed twice, blind, in Python and R, from a short specification with its own review.
+- **Part 3:** computed by a script that calls the functions of the two exports directly; recomputed by hand for at least five scored estimates by the third auditor.
+- Orchestrator: plan, rulings, log extracts, synthesis. Builders and analysts: Sonnet. Auditors and reviewer: Opus.
 
-## 8. Verification and roles
+## 8. What this plan does not do
 
-- **The plan audit** also re-checks, in git and by its own reading, the three claims of the fact sheet this plan leans on: no change to the estimate's code since v37.0; the pinned test values unchanged since June; what v37.21 and v39.0 changed in the checks and the learning step.
-- **The tool:** one agent sets up the exports and the runs; an independent auditor confirms that each run really used the export it claims (checksums of the loaded files), that the checks match the export's code line by line, and that the run of export D reproduces the existing replay of today's code byte for byte.
-- **The analysis:** a specification, its review, two analysts who cannot see each other (Python, R), a compare tool, and a third auditor who recomputes Part 3 by hand and Part 4 from the log.
-- Orchestrator: plan, rulings, log extracts, synthesis. Tool setup, specification, analysts: Sonnet. Auditors and reviewer: Opus.
+It does not change the app. It does not test the browser. It does not show what October looked like on the owner's screen. It does not compare the rules over 15 years.
 
-## 9. Questions put to the plan auditor
+## 9. Rulings on the audit (`PLAN_AUDIT.md`)
 
-1. Are the three claims of the fact sheet true (section 8)? Re-derive them from git yourself.
-2. Is "four exports through the same tool" a sound way to compare the code? What in the tool itself is code of today that would mask a difference (for example a function the tool imports from the export against one it carries itself)?
-3. Does the tool's "old" set of checks equal export A's, and "new" export D's? What about B and C?
-4. Is the record before 9 November the right data for Parts 1 and 2? Should the weeks after 9 November be added, and from which source?
-5. Part 3: is it sound to put 32 logged scored estimates through the old rules, given that under the old rules the corrections, and so the later estimates, would themselves have been different? How should the report say this?
-6. Section 4: can each reading come out either way? Are 2%, half a point and "no tolerance" sensible?
-7. What does this plan leave out that the owner needs in order to be convinced: the browser, the USGS step, the outage of 16 and 17 November, something else? Is there a smaller test that settles the main question?
-8. The strongest argument against doing this at all.
+| Finding | Ruling | Where |
+|---|---|---|
+| Part A (the facts): the estimate's code unchanged, shown by running four exports on 126,042 hours; the pinned values unchanged; what v37.21 and v39.0 changed; the browser before 10 November; "54 of 493" right, "16 of 24" wrong as used | **Taken over as the auditor found them.** The direct run replaces the pinned values as the evidence | 0, 1, 3 |
+| F1 (blocker): the tool cannot run the old exports, and old checks on today's tree are a hybrid | **Accepted.** No old export is run through the tool. Part 1 is the direct comparison; Part 3 calls the exports' own functions; the 15-year comparison of the rules is not in this plan | 1, 3 |
+| F2 (blocker): the plan answered a settled question and left out what changed | **Accepted.** The step replay is the main part; the learning path is reported | 0, 1, 3 |
+| F3 (blocker): "16 of 24" has the wrong window | **Accepted,** and corrected to the owner | 0 |
+| F4: most effort went to rules that have hardly acted live | **Accepted.** That part is dropped from this plan and offered separately | 1 |
+| F5: exports B and C add nothing | **Accepted.** A and D only | 3 |
+| F6: Part 3 can be exact; say what is exact; give the source of the scored estimates | **Accepted** | 2, 3 |
+| F7: the reading rules | **Accepted.** New rules on the step replay; no label on Part 3; the one-sided direction stated | 4 |
+| F8: the browser and display changes as facts | **Accepted** | 3 (Part 4) |
+| F9: the size of the step | **Accepted.** 1,420 to 1,780 cfs between two runs (+25%); the correction of the 10 to 13 November readings was 28 to 33% | 0 |
+| F10: the outage and the one-cell reset | **Accepted.** The outage's cost is counted; the reset of 10 November touched a cell far above November's flows | 3 |
+| F11: verification oversized in the wrong place | **Accepted.** Effort goes to the input assembly; analysts only re-compute the daily tables; a read-only pull allows the USGS spot check | 7 |
+| F12: the tool's copy of the checks | **Noted;** the tool's checks are not used for old rules here | 3 |
+
+The auditor's strongest argument (the code question is closed; ask the owner which number he compared; run the step replay if he wants it) is followed: the owner has been asked, and this plan is the step replay.
+
+## 10. For the owner to confirm before anything more is run
+
+1. **The main test:** October and November replayed with today's code, once with the Point of Rocks numbers as the app saw them and once with the corrected numbers all along; read by the rule of section 4.
+2. **The small exact test:** November's own scored estimates under the rules of before November.
+3. **A read-only pull from the public USGS service** for the days since 22 November.
+4. **Not now:** the old rules against today's over 15 years.
+
+A plain yes confirms all four as written.
