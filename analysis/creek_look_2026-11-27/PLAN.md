@@ -134,3 +134,11 @@ The auditor's "strongest argument against" (the answer beyond Difficult Run rest
 4. **Both numbers are judged:** what the app showed, and what it would have shown without the cap.
 
 A plain yes confirms all four as written.
+
+## 12. The owner's confirmation (2026-11-28, 7:18 am Eastern)
+
+The owner's words on the four points of section 11: "yes -- but that means analysis, not app change. right?" Answered: right. This look is analysis only. Nothing in the app, its estimate, its learning or its scoring changes, and no result of the look is a proposal for a change; any change would need its own plan, its own audit and the owner's explicit word.
+
+On step 2 of the clock plan (log-only release, the change, or nothing) the owner agreed ("ok") to decide after this look.
+
+The look starts with the specification.
