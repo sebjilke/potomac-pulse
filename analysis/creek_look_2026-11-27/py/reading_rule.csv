@@ -1,0 +1,41 @@
+row_type,number,clock,scenario,lag_h,n_bl,n_expl,explained_share,n_bl_p1,n_expl_p1,p1_share,n_bl_p2,n_expl_p2,p2_share,net_share,refuted_event,label,label_differs,label_differs_number,label_differs_central
+case_main,shown,central,floor,,953,291,30.535152,953,24,2.518363,953,45,4.721931,25.813221,0,,,,
+case_main,shown,central,central,,953,338,35.466946,953,47,4.931794,953,72,7.555089,27.911857,1,,,,
+case_main,shown,central,ceiling,,953,321,33.683106,953,54,5.666317,953,77,8.079748,25.603358,1,,,,
+case_main,shown,long,floor,,999,294,29.429429,999,31,3.103103,999,54,5.405405,24.024024,0,,,,
+case_main,shown,long,central,,999,355,35.535536,999,57,5.705706,999,87,8.708709,26.826827,1,,,,
+case_main,shown,long,ceiling,,999,352,35.235235,999,64,6.406406,999,94,9.409409,25.825826,1,,,,
+case_main,shown,short,floor,,858,242,28.205128,858,30,3.496503,858,61,7.109557,21.095571,0,,,,
+case_main,shown,short,central,,858,264,30.769231,858,54,6.293706,857,77,8.984831,21.784400,1,,,,
+case_main,shown,short,ceiling,,858,270,31.468531,858,64,7.459207,857,93,10.851809,20.616723,1,,,,
+case_main,precap,central,floor,,884,288,32.579186,884,24,2.714932,884,41,4.638009,27.941176,0,,,,
+case_main,precap,central,central,,884,325,36.764706,884,46,5.203620,884,67,7.579186,29.185520,1,,,,
+case_main,precap,central,ceiling,,884,307,34.728507,884,53,5.995475,884,72,8.144796,26.583710,1,,,,
+case_main,precap,long,floor,,904,287,31.747788,904,28,3.097345,904,44,4.867257,26.880531,0,,,,
+case_main,precap,long,central,,904,339,37.500000,904,51,5.641593,904,77,8.517699,28.982301,1,,,,
+case_main,precap,long,ceiling,,904,335,37.057522,904,58,6.415929,904,82,9.070796,27.986726,1,,,,
+case_main,precap,short,floor,,848,242,28.537736,848,30,3.537736,848,59,6.957547,21.580189,0,,,,
+case_main,precap,short,central,,848,263,31.014151,848,54,6.367925,847,76,8.972845,22.041306,1,,,,
+case_main,precap,short,ceiling,,848,269,31.721698,848,64,7.547170,847,91,10.743802,20.977896,1,,,,
+case_lag,shown,central,L1_k1,1,953,290,30.430220,953,24,2.518363,953,45,4.721931,25.708290,,,,,
+case_lag,shown,central,L1_k2,1,953,341,35.781742,953,47,4.931794,953,76,7.974816,27.806925,,,,,
+case_lag,shown,central,L3_k1,3,953,287,30.115425,953,24,2.518363,953,47,4.931794,25.183631,,,,,
+case_lag,shown,central,L3_k2,3,953,319,33.473242,953,47,4.931794,953,68,7.135362,26.337880,,,,,
+case_lag,shown,central,L5_k1,5,953,221,23.189927,953,24,2.518363,953,42,4.407135,18.782791,,,,,
+case_lag,shown,central,L5_k2,5,951,285,29.968454,953,47,4.931794,953,63,6.610703,23.357751,,,,,
+case_lag,precap,central,L1_k1,1,884,285,32.239819,884,24,2.714932,884,41,4.638009,27.601810,,,,,
+case_lag,precap,central,L1_k2,1,884,329,37.217195,884,46,5.203620,884,67,7.579186,29.638009,,,,,
+case_lag,precap,central,L3_k1,3,884,285,32.239819,884,24,2.714932,884,43,4.864253,27.375566,,,,,
+case_lag,precap,central,L3_k2,3,884,310,35.067873,884,46,5.203620,884,64,7.239819,27.828054,,,,,
+case_lag,precap,central,L5_k1,5,884,216,24.434389,884,24,2.714932,884,39,4.411765,20.022624,,,,,
+case_lag,precap,central,L5_k2,5,882,278,31.519274,884,46,5.203620,884,60,6.787330,24.731944,,,,,
+label,shown,,main,,,,,,,,,,,,,in between,0,,
+label,shown,,main_central,,,,,,,,,,,,,large,,,
+label,shown,,L1,,,,,,,,,,,,,large,1,,0
+label,shown,,L3,,,,,,,,,,,,,large,1,,0
+label,shown,,L5,,,,,,,,,,,,,in between,0,,1
+label,precap,,main,,,,,,,,,,,,,in between,0,0,
+label,precap,,main_central,,,,,,,,,,,,,large,,0,
+label,precap,,L1,,,,,,,,,,,,,large,1,0,0
+label,precap,,L3,,,,,,,,,,,,,large,1,0,0
+label,precap,,L5,,,,,,,,,,,,,in between,0,0,1
