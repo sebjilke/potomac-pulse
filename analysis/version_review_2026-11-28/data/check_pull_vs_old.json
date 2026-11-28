@@ -1,0 +1,139 @@
+{
+ "por_discharge": {
+  "old_readings_oct8_to_nov9": 9504,
+  "new_readings_same_window": 9504,
+  "times_in_both": 9504,
+  "times_only_old": 0,
+  "times_only_new": 0,
+  "values_differ": 9214,
+  "first_differ": "2026-10-08T21:05Z",
+  "ratio_new_over_old_first_last_differing": [
+   1.0074,
+   1.2929
+  ],
+  "times_equal_before_first_differ": 253,
+  "last_time_equal": "2026-10-09T04:35Z"
+ },
+ "por_temp": {
+  "old_readings_oct8_to_nov9": 8927,
+  "new_readings_same_window": 8927,
+  "times_in_both": 8927,
+  "times_only_old": 0,
+  "times_only_new": 0,
+  "values_differ": 0,
+  "first_differ": null
+ },
+ "monocacy": {
+  "old_readings_oct8_to_nov9": 3168,
+  "new_readings_same_window": 3168,
+  "times_in_both": 3168,
+  "times_only_old": 0,
+  "times_only_new": 0,
+  "values_differ": 0,
+  "first_differ": null
+ },
+ "goose": {
+  "old_readings_oct8_to_nov9": 3168,
+  "new_readings_same_window": 3168,
+  "times_in_both": 3168,
+  "times_only_old": 0,
+  "times_only_new": 0,
+  "values_differ": 0,
+  "first_differ": null
+ },
+ "broad_run": {
+  "old_readings_oct8_to_nov9": 9504,
+  "new_readings_same_window": 9504,
+  "times_in_both": 9504,
+  "times_only_old": 0,
+  "times_only_new": 0,
+  "values_differ": 0,
+  "first_differ": null
+ },
+ "seneca": {
+  "old_readings_oct8_to_nov9": 9504,
+  "new_readings_same_window": 9504,
+  "times_in_both": 9504,
+  "times_only_old": 0,
+  "times_only_new": 0,
+  "values_differ": 0,
+  "first_differ": null
+ },
+ "ef_stage": {
+  "old_readings_oct8_to_nov9": 3164,
+  "new_readings_same_window": 3168,
+  "times_in_both": 3164,
+  "times_only_old": 0,
+  "times_only_new": 4,
+  "values_differ": 0,
+  "first_differ": null
+ },
+ "lf_discharge": {
+  "old_readings_oct8_to_nov9": 9485,
+  "new_readings_same_window": 9485,
+  "times_in_both": 9485,
+  "times_only_old": 0,
+  "times_only_new": 0,
+  "values_differ": 0,
+  "first_differ": null
+ },
+ "lf_stage": {
+  "old_readings_oct8_to_nov9": 9485,
+  "new_readings_same_window": 9485,
+  "times_in_both": 9485,
+  "times_only_old": 0,
+  "times_only_new": 0,
+  "values_differ": 0,
+  "first_differ": null
+ },
+ "hourly_new_pull_vs_v39_other_columns": {
+  "ef_stage": {
+   "hours": 792,
+   "differing": 1,
+   "examples": [
+    [
+     "2026-11-07 04:00",
+     "",
+     "3.1"
+    ]
+   ]
+  },
+  "lf_discharge": {
+   "hours": 792,
+   "differing": 0,
+   "examples": []
+  },
+  "lf_stage": {
+   "hours": 792,
+   "differing": 0,
+   "examples": []
+  },
+  "water_temp_c": {
+   "hours": 792,
+   "differing": 0,
+   "examples": []
+  },
+  "monocacy": {
+   "hours": 792,
+   "differing": 0,
+   "examples": []
+  },
+  "goose": {
+   "hours": 792,
+   "differing": 0,
+   "examples": []
+  },
+  "broad_run": {
+   "hours": 792,
+   "differing": 0,
+   "examples": []
+  },
+  "seneca": {
+   "hours": 792,
+   "differing": 0,
+   "examples": []
+  }
+ },
+ "v39_rows_in_window": 792,
+ "new_pull_hours_in_window": 792
+}

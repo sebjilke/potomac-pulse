@@ -1,0 +1,607 @@
+{
+ "pull_end_utc_requested": "2026-11-28T13:28Z",
+ "readings_before_window_dropped": {
+  "por_temp": 12,
+  "por_discharge": 12,
+  "monocacy": 4,
+  "goose": 4,
+  "ef_stage": 4,
+  "broad_run": 12,
+  "seneca": 12,
+  "lf_discharge": 12,
+  "lf_stage": 12
+ },
+ "readings_after_requested_end": {
+  "por_temp": 0,
+  "por_discharge": 0,
+  "monocacy": 0,
+  "goose": 0,
+  "ef_stage": 0,
+  "broad_run": 0,
+  "seneca": 0,
+  "lf_discharge": 0,
+  "lf_stage": 0
+ },
+ "series": {
+  "por_discharge": {
+   "readings": 14844,
+   "distinct_times": 14844,
+   "timeseries_names": [
+    "USGS:01638500:00060:00000"
+   ],
+   "first_utc": "2026-10-08T00:00:00Z",
+   "last_utc": "2026-11-28T12:55:00Z",
+   "dupe_time_readings": 0,
+   "gaps_over_15min": [],
+   "minutes_not_on_quarter_hour": 9896
+  },
+  "por_temp": {
+   "readings": 14267,
+   "distinct_times": 14267,
+   "timeseries_names": [
+    "USGS:01638500:00010:00000"
+   ],
+   "first_utc": "2026-10-08T00:00:00Z",
+   "last_utc": "2026-11-28T12:55:00Z",
+   "dupe_time_readings": 0,
+   "gaps_over_15min": [
+    [
+     "2026-10-28T16:20",
+     "2026-10-30T16:30",
+     2890
+    ]
+   ],
+   "minutes_not_on_quarter_hour": 9511
+  },
+  "monocacy": {
+   "readings": 4947,
+   "distinct_times": 4947,
+   "timeseries_names": [
+    "USGS:01643000:00060:00000"
+   ],
+   "first_utc": "2026-10-08T00:00:00Z",
+   "last_utc": "2026-11-28T12:30:00Z",
+   "dupe_time_readings": 0,
+   "gaps_over_15min": [],
+   "minutes_not_on_quarter_hour": 0
+  },
+  "goose": {
+   "readings": 4948,
+   "distinct_times": 4948,
+   "timeseries_names": [
+    "USGS:01644000:00060:00000"
+   ],
+   "first_utc": "2026-10-08T00:00:00Z",
+   "last_utc": "2026-11-28T12:45:00Z",
+   "dupe_time_readings": 0,
+   "gaps_over_15min": [],
+   "minutes_not_on_quarter_hour": 0
+  },
+  "broad_run": {
+   "readings": 14841,
+   "distinct_times": 14841,
+   "timeseries_names": [
+    "USGS:01644280:00060:00000"
+   ],
+   "first_utc": "2026-10-08T00:00:00Z",
+   "last_utc": "2026-11-28T12:40:00Z",
+   "dupe_time_readings": 0,
+   "gaps_over_15min": [],
+   "minutes_not_on_quarter_hour": 9894
+  },
+  "seneca": {
+   "readings": 14844,
+   "distinct_times": 14844,
+   "timeseries_names": [
+    "USGS:01645000:00060:00000"
+   ],
+   "first_utc": "2026-10-08T00:00:00Z",
+   "last_utc": "2026-11-28T13:00:00Z",
+   "dupe_time_readings": 0,
+   "gaps_over_15min": [],
+   "minutes_not_on_quarter_hour": 9895
+  },
+  "ef_stage": {
+   "readings": 4948,
+   "distinct_times": 4948,
+   "timeseries_names": [
+    "USGS:01644148:00065:00000"
+   ],
+   "first_utc": "2026-10-08T00:00:00Z",
+   "last_utc": "2026-11-28T12:45:00Z",
+   "dupe_time_readings": 0,
+   "gaps_over_15min": [],
+   "minutes_not_on_quarter_hour": 0
+  },
+  "lf_discharge": {
+   "readings": 14820,
+   "distinct_times": 14820,
+   "timeseries_names": [
+    "USGS:01646500:00060:00000"
+   ],
+   "first_utc": "2026-10-08T00:00:00Z",
+   "last_utc": "2026-11-28T12:50:00Z",
+   "dupe_time_readings": 0,
+   "gaps_over_15min": [
+    [
+     "2026-10-22T05:50",
+     "2026-10-22T06:15",
+     25
+    ],
+    [
+     "2026-11-04T14:50",
+     "2026-11-04T15:15",
+     25
+    ],
+    [
+     "2026-11-07T19:45",
+     "2026-11-07T20:45",
+     60
+    ],
+    [
+     "2026-11-20T20:50",
+     "2026-11-20T21:15",
+     25
+    ]
+   ],
+   "minutes_not_on_quarter_hour": 9878
+  },
+  "lf_stage": {
+   "readings": 14820,
+   "distinct_times": 14820,
+   "timeseries_names": [
+    "USGS:01646500:00065:00000"
+   ],
+   "first_utc": "2026-10-08T00:00:00Z",
+   "last_utc": "2026-11-28T12:50:00Z",
+   "dupe_time_readings": 0,
+   "gaps_over_15min": [
+    [
+     "2026-10-22T05:50",
+     "2026-10-22T06:15",
+     25
+    ],
+    [
+     "2026-11-04T14:50",
+     "2026-11-04T15:15",
+     25
+    ],
+    [
+     "2026-11-07T19:45",
+     "2026-11-07T20:45",
+     60
+    ],
+    [
+     "2026-11-20T20:50",
+     "2026-11-20T21:15",
+     25
+    ]
+   ],
+   "minutes_not_on_quarter_hour": 9878
+  }
+ },
+ "min_over_series_of_last_reading_utc": "2026-11-28T12:30:00Z",
+ "last_complete_hour": "2026-11-28 11:00",
+ "hourly_new_pull_rows": 1238,
+ "hourly_counts_per_hour_by_series": {
+  "por_discharge": {
+   "12": 1237
+  },
+  "por_temp": {
+   "5": 1,
+   "6": 1,
+   "12": 1188
+  },
+  "monocacy": {
+   "3": 1,
+   "4": 1236
+  },
+  "goose": {
+   "4": 1237
+  },
+  "broad_run": {
+   "9": 1,
+   "12": 1236
+  },
+  "seneca": {
+   "1": 1,
+   "11": 1,
+   "12": 1236
+  },
+  "ef_stage": {
+   "4": 1237
+  },
+  "lf_discharge": {
+   "3": 1,
+   "9": 3,
+   "10": 1,
+   "11": 4,
+   "12": 1228
+  },
+  "lf_stage": {
+   "3": 1,
+   "9": 3,
+   "10": 1,
+   "11": 4,
+   "12": 1228
+  }
+ },
+ "archive_old_por_flow": {
+  "readings": 43500,
+  "first_utc": "2026-06-11T23:00Z",
+  "last_utc": "2026-11-09T23:55Z"
+ },
+ "archive_vs_v39_por_now": {
+  "hours_compared_2026-07-21_to_2026-11-09": 2688,
+  "differing": 0,
+  "examples": []
+ },
+ "tick_log_rows": 452,
+ "tick_log_old_phase_runs": 71,
+ "logged_old_runs_ratio_new_over_logged_by_day": {
+  "2026-11-10": {
+   "n": 5,
+   "min": 1.2917,
+   "median": 1.3037,
+   "max": 1.313
+  },
+  "2026-11-11": {
+   "n": 24,
+   "min": 1.2867,
+   "median": 1.3019,
+   "max": 1.3228
+  },
+  "2026-11-12": {
+   "n": 24,
+   "min": 1.2785,
+   "median": 1.304,
+   "max": 1.328
+  },
+  "2026-11-13": {
+   "n": 18,
+   "min": 1.2905,
+   "median": 1.304,
+   "max": 1.3333
+  }
+ },
+ "logged_old_runs_without_new_pull_reading_at_qT": 0,
+ "runs_around_switch": [
+  {
+   "created_at": "2026-11-13 14:00:58.873051+00",
+   "qT": "2026-11-13 12:55",
+   "q_logged": 1480,
+   "new_pull_at_qT": 1910.0,
+   "ratio": 1.2905
+  },
+  {
+   "created_at": "2026-11-13 15:01:00.085655+00",
+   "qT": "2026-11-13 13:55",
+   "q_logged": 1480,
+   "new_pull_at_qT": 1910.0,
+   "ratio": 1.2905
+  },
+  {
+   "created_at": "2026-11-13 16:01:02.254031+00",
+   "qT": "2026-11-13 14:55",
+   "q_logged": 1480,
+   "new_pull_at_qT": 1910.0,
+   "ratio": 1.2905
+  },
+  {
+   "created_at": "2026-11-13 17:01:01.562062+00",
+   "qT": "2026-11-13 15:55",
+   "q_logged": 1460,
+   "new_pull_at_qT": 1890.0,
+   "ratio": 1.2945
+  },
+  {
+   "created_at": "2026-11-13 18:01:00.466067+00",
+   "qT": "2026-11-13 16:55",
+   "q_logged": 1440,
+   "new_pull_at_qT": 1860.0,
+   "ratio": 1.2917
+  },
+  {
+   "created_at": "2026-11-13 19:00:59.368246+00",
+   "qT": "2026-11-13 17:55",
+   "q_logged": 1420,
+   "new_pull_at_qT": 1840.0,
+   "ratio": 1.2958
+  },
+  {
+   "created_at": "2026-11-13 20:00:58.704086+00",
+   "qT": "2026-11-13 19:35",
+   "q_logged": 1780,
+   "new_pull_at_qT": 1780.0,
+   "ratio": 1.0
+  },
+  {
+   "created_at": "2026-11-13 21:00:57.539231+00",
+   "qT": "2026-11-13 19:55",
+   "q_logged": 1760,
+   "new_pull_at_qT": 1760.0,
+   "ratio": 1.0
+  }
+ ],
+ "logged_post_runs_ratio_new_over_logged": {
+  "n": 356,
+  "min": 1.0,
+  "median": 1.0,
+  "max": 1.01087,
+  "n_not_exactly_1": 1
+ },
+ "logged_same_reading_disagreement_hours": [],
+ "logged_hours_with_more_than_one_distinct_reading_time": [
+  [
+   "2026-11-11 03:00",
+   {
+    "03:25:00": [
+     1270
+    ],
+    "03:55:00": [
+     1270
+    ]
+   }
+  ],
+  [
+   "2026-11-11 11:00",
+   {
+    "11:25:00": [
+     1480
+    ],
+    "11:55:00": [
+     1500
+    ]
+   }
+  ],
+  [
+   "2026-11-11 19:00",
+   {
+    "19:25:00": [
+     1400
+    ],
+    "19:55:00": [
+     1400
+    ]
+   }
+  ],
+  [
+   "2026-11-12 03:00",
+   {
+    "03:30:00": [
+     1250
+    ],
+    "03:55:00": [
+     1250
+    ]
+   }
+  ],
+  [
+   "2026-11-12 11:00",
+   {
+    "11:30:00": [
+     1520
+    ],
+    "11:55:00": [
+     1540
+    ]
+   }
+  ],
+  [
+   "2026-11-12 19:00",
+   {
+    "19:30:00": [
+     1400
+    ],
+    "19:55:00": [
+     1380
+    ]
+   }
+  ],
+  [
+   "2026-11-13 03:00",
+   {
+    "03:35:00": [
+     1250
+    ],
+    "03:55:00": [
+     1230
+    ]
+   }
+  ],
+  [
+   "2026-11-13 11:00",
+   {
+    "11:35:00": [
+     1440
+    ],
+    "11:55:00": [
+     1440
+    ]
+   }
+  ]
+ ],
+ "rule_for_hours_with_two_distinct_logged_readings": "median of the distinct logged readings in the hour",
+ "logged_hours_with_a_reading": 62,
+ "logged_first_hour": "2026-11-10 19:00",
+ "logged_last_hour": "2026-11-13 17:00",
+ "new_rows": 444,
+ "new_rows_expected_hours": 444,
+ "S_por_now_blank_hours_pre_switch_no_logged_reading": {
+  "count": 28,
+  "first": [
+   "2026-11-10 00:00"
+  ],
+  "last": [
+   "2026-11-13 10:00"
+  ],
+  "all": [
+   "2026-11-10 00:00",
+   "2026-11-10 01:00",
+   "2026-11-10 02:00",
+   "2026-11-10 03:00",
+   "2026-11-10 04:00",
+   "2026-11-10 05:00",
+   "2026-11-10 06:00",
+   "2026-11-10 07:00",
+   "2026-11-10 08:00",
+   "2026-11-10 09:00",
+   "2026-11-10 10:00",
+   "2026-11-10 11:00",
+   "2026-11-10 12:00",
+   "2026-11-10 13:00",
+   "2026-11-10 14:00",
+   "2026-11-10 15:00",
+   "2026-11-10 16:00",
+   "2026-11-10 17:00",
+   "2026-11-10 18:00",
+   "2026-11-11 02:00",
+   "2026-11-11 10:00",
+   "2026-11-11 18:00",
+   "2026-11-12 02:00",
+   "2026-11-12 10:00",
+   "2026-11-12 15:00",
+   "2026-11-12 18:00",
+   "2026-11-13 02:00",
+   "2026-11-13 10:00"
+  ]
+ },
+ "switch": {
+  "last_stamp_with_pre_correction_value": "2026-11-13 17:00",
+  "first_stamp_with_corrected_value": "2026-11-13 18:00",
+  "logged_reading_in_hour_2026-11-13 17:00": 1420,
+  "logged_reading_in_hour_2026-11-13 18:00": null
+ },
+ "R_v39_range_hours_without_corrected_value_keep_S_cell": [],
+ "S_prefix_is_v39_bytes": true,
+ "S_rows": 130860,
+ "R_rows": 130860,
+ "diff_cells_total": 859,
+ "diff_cells_columns": [
+  "por_now"
+ ],
+ "diff_cells_first_stamp": "2026-10-08 21:00",
+ "diff_cells_last_stamp": "2026-11-13 17:00",
+ "diff_cells_outside_R_FIRST_to_SWITCH_LAST_OLD": [],
+ "diff_cells_S_blank": [
+  "2026-11-10 00:00",
+  "2026-11-10 01:00",
+  "2026-11-10 02:00",
+  "2026-11-10 03:00",
+  "2026-11-10 04:00",
+  "2026-11-10 05:00",
+  "2026-11-10 06:00",
+  "2026-11-10 07:00",
+  "2026-11-10 08:00",
+  "2026-11-10 09:00",
+  "2026-11-10 10:00",
+  "2026-11-10 11:00",
+  "2026-11-10 12:00",
+  "2026-11-10 13:00",
+  "2026-11-10 14:00",
+  "2026-11-10 15:00",
+  "2026-11-10 16:00",
+  "2026-11-10 17:00",
+  "2026-11-10 18:00",
+  "2026-11-11 02:00",
+  "2026-11-11 10:00",
+  "2026-11-11 18:00",
+  "2026-11-12 02:00",
+  "2026-11-12 10:00",
+  "2026-11-12 15:00",
+  "2026-11-12 18:00",
+  "2026-11-13 02:00",
+  "2026-11-13 10:00"
+ ],
+ "diff_cells_R_blank": [],
+ "rows_in_window": 861,
+ "window_rows_por_identical": 2,
+ "ratio_R_over_S_by_week_monday_start": {
+  "2026-10-05": {
+   "n": 75,
+   "min": 1.0,
+   "median": 1.0135,
+   "max": 1.0255
+  },
+  "2026-10-12": {
+   "n": 168,
+   "min": 1.0038,
+   "median": 1.0201,
+   "max": 1.0419
+  },
+  "2026-10-19": {
+   "n": 168,
+   "min": 1.0405,
+   "median": 1.0734,
+   "max": 1.1083
+  },
+  "2026-10-26": {
+   "n": 168,
+   "min": 1.1061,
+   "median": 1.1604,
+   "max": 1.2012
+  },
+  "2026-11-02": {
+   "n": 168,
+   "min": 1.1977,
+   "median": 1.2394,
+   "max": 1.2899
+  },
+  "2026-11-09": {
+   "n": 86,
+   "min": 1.2658,
+   "median": 1.2941,
+   "max": 1.344
+  }
+ },
+ "identical_before_R_FIRST": true,
+ "identical_after_SWITCH_LAST_OLD": true,
+ "S_new_rows_blank_by_column": {
+  "por_now": 28,
+  "por_lagged": 444,
+  "ef_stage": 0,
+  "lf_discharge": 0,
+  "lf_stage": 0,
+  "water_temp_c": 0,
+  "monocacy": 0,
+  "goose": 0,
+  "broad_run": 0,
+  "seneca": 0,
+  "travel_time_h": 444
+ },
+ "R_new_rows_blank_by_column": {
+  "por_now": 0,
+  "por_lagged": 444,
+  "ef_stage": 0,
+  "lf_discharge": 0,
+  "lf_stage": 0,
+  "water_temp_c": 0,
+  "monocacy": 0,
+  "goose": 0,
+  "broad_run": 0,
+  "seneca": 0,
+  "travel_time_h": 444
+ },
+ "files": {
+  "readings_new_pull.csv": {
+   "sha256": "234d4274ce02bf712aeeb2523bf71aba7f07a2b64b9dcd2235fc087e831c1142",
+   "bytes": 6587322,
+   "lines": 103280
+  },
+  "hourly_new_pull.csv": {
+   "sha256": "9459940d82b5c49cb31db3c0454ab954f2567f594a51322684ed8c5b40249901",
+   "bytes": 113149,
+   "lines": 1239
+  },
+  "hourly_S.csv": {
+   "sha256": "24a793c5676cfbb21467dcaf31762190ace079b7c389f16fc2406dc03b86d73f",
+   "bytes": 10164240,
+   "lines": 130861
+  },
+  "hourly_R.csv": {
+   "sha256": "ae1997951c031e34b22d9dc30a6957e599179d07fe18a3e2323fc4fdf2b91634",
+   "bytes": 10164409,
+   "lines": 130861
+  }
+ }
+}

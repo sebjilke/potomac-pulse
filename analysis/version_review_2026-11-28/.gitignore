@@ -1,0 +1,7 @@
+replay_S/*.csv
+replay_R/*.csv
+# rebuilt by tools/03_build_inputs.py from the v39 hourly file, the pull in data/raw/usgs and the frozen job log; checksums in data/README.md
+data/hourly_S.csv
+data/hourly_R.csv
+data/readings_new_pull.csv
+tools/__pycache__/
