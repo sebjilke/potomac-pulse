@@ -160,3 +160,50 @@ Not to be written into the specification. Computed by the reviewer's script; the
 - **Fidelity check as defined: passes.** Split `all`, `model_before_correction`: n = 425, median 0.614207%, p90 2.85%, max 26.3%. By split: before the switch 0.78% (n 71), 13 November 20:00 to 26 November 0.57% (n 318), 27 and 28 November 2.18% (n 36). The largest differences fall on the rise of 26 and 27 November, where the replay's readings one to two hours old lag the job's (Point of Rocks held: median 0.93% overall, max 22%). The signed median is about 0, so there is no lean in either direction. Is 3% at the median a fair test of what it is meant to test? For "does the replay's hour hold the same readings and code as the job's run", yes, and generously: the lag alone gives under 1% at the median in this mostly steady water, and a fault confined to the 71 runs before the switch could not fail it. It does not test the correction: `correction_cfs` median 61 cfs (72 cfs in 13 to 26 November), `number_shown` median 2.8% (3.2% in 13 to 26 November, the replay lower than the job's by a signed median of 1.9%).
 - Table 2 by the rule: shown on y1 MAPE S 9.684902, R 3.889524, ratio 0.401607 (label "step caused it" with the pass); shown on y2 0.490666 (close to the 0.5 line); raw on y1 1.039537, raw on y2 1.039750 (near 1 by construction, finding 2).
 - Not part of the specification: the ratio in cfs is 0.41 on y1 and 0.55 on y2 (so y2 would read "in between" in cfs); without the cap the y1 ratio would be 0.38 (the cap pulls toward 1, as stated in finding 2). The live job's own number shown, set against Little Falls at the same hour over its 314 predicted runs of 14 to 26 November, has a mean absolute percent error of 11.9%, against 9.6% for replay S on the same runs: the replay under S shows most but not all of the live fortnight's error.
+
+## Second pass on version 1.1
+
+Reviewed: `ANALYSIS_SPEC.md` version 1.1, 288 lines, SHA-256 `7dac3a6547840820ab7bb627e415b64c3d925bbedd5a0cfecd0e65b75b07169d` (checked), by a line diff against `ANALYSIS_SPEC_v1.0.md` (SHA-256 `f2ad61fe...`, unchanged). The analysts' folders were not read.
+
+### Verdict: READY, with one clarification for the analysts (below) and one text fix for the orchestrator only
+
+### Status of the 19 findings
+| Finding | Status | Where |
+|---|---|---|
+| 1 | RESOLVED | 14.1, word for word |
+| 2 | RESOLVED | 14.2, word for word |
+| 3 | RESOLVED | 8 item 6, 14.3 |
+| 4 | RESOLVED | 12.1; the text list covers every text column of all 8 files (checked file by file: Table 1 `scope, key, stretch, run`; Table 2 `measure, yardstick, label`; Table 3 path `day, cell, run`; totals `cell, stretch, run`; Table 4 `split, variable`; Table 5 `item`; checks `id, description, expected, got, result`; accounting `scope, condition`); every other column is in the integer list or is a `%.6f` decimal |
+| 5 | PARTIAL | 13 B03, 1.3, 10 item 7, count line. B03 reads `replay_predTs`, which is not in the fidelity column list of 1.3 (my replacement text left it out). An analyst who reads only the columns of 1.3 cannot compute B03, and S11 does not check that column. Also B03 compares "as text" while 1.3 says the shadow columns other than `predTs` are numbers, and it does not say what a missing shadow row counts as. Fixed by the clarification below |
+| 6 | RESOLVED | 14.1, 15.1 |
+| 7 | RESOLVED | 6 (5 variables, 20 rows = 4 splits x 5), 10 item 5, 15.6 |
+| 8 | RESOLVED | B01 in 13; 3 now cites B01 |
+| 9 | PARTIAL | 3 is corrected, but 15.3 still gives the old reason: "Hard-flagged hours are not excluded in Table 1 (the flag depends on the run's own estimate)." Orchestrator-facing only; replacement: "Hard-flagged hours are not excluded in Table 1: the plan names none (the clock build dropped an hour hard-flagged in either run; this specification does not)." |
+| 10 | RESOLVED | header, 15.8 |
+| 11 | RESOLVED | 15.10 |
+| 12 | RESOLVED | 5 |
+| 13 | RESOLVED | 11 |
+| 14 | RESOLVED | S11 in 13 |
+| 15 | RESOLVED | S13 in 13 |
+| 16 | RESOLVED | 12.2 item 3 |
+| 17 | RESOLVED | U06 in 13 (2000 and 4000 recomputed again in Python and R) |
+| 18 | RESOLVED | 15.6 |
+| 19 | RESOLVED | header |
+
+### Status of the rulings on the open points
+1 RESOLVED (15.1 now names the whole replay). 2 RESOLVED (no change needed). 3 PARTIAL (the reason in 15.3, see finding 9). 4, 5, 7, 9, 11, 12 RESOLVED (no change needed). 6 RESOLVED (15.6). 8 RESOLVED (15.8). 10 RESOLVED (15.10). 13 RESOLVED (B01).
+
+### Internal consistency of 1.1
+- Check list: 34 table rows in 13, one of which stands for S01 to S10, so 43 ids; the order U01 to U08, S01 to S14, B01 to B03, E01, E02, G01 to G05, T01 to T06, F01 to F05 matches the count line "U 8, S 10 + 4, B 3, E 2, G 5, T 6, F 5 = 43", "The 43 rows" of 13 and item 7 of 10.
+- Row counts: Table 4 20 rows (6 and 10 agree); the others unchanged (124, 4, 1,456, 84, 7, 30) and consistent with 4, 5, 7, 8, 11. Section 16 states the same totals.
+- Section references: 14.1 refers to the rows `correction_cfs` and `number_shown`, both still in Table 4; 3 refers to B01, which now holds the `lfCap` clause; 15.1 refers to 14.1; 16 lists the right sections.
+- Sets and orders: the new counts name their sets (B01: estimate hours of all dates, both files; B03: rows of the fidelity file; S13: every row of each bins file). No output file changed its row order; Table 4 keeps "split outer loop, variable inner" with the new variable order of 6.
+- Keys of 12.2 item 2 unchanged and still unique.
+- No number from the reviewer's "numbers seen" section is in 1.1 (searched for every fidelity value, ratio and MAPE quoted there; none found). The two property sentences of 14.2 (the `raw` rows near 1 by construction; the cap pulls the ratio toward 1) are statements about construction for the owner's report, they name no value and do not say which label comes out; the analysts do not write section 14.
+- The writer reports removing a placeholder sentence "Row 7"; no such sentence is in 1.0 or 1.1 and the diff shows no deletion of it. Harmless; noted only because the change log and the diff should agree.
+- B03 on the real files: with the clarification below it gives 0 violations (the 450 rows with a replay row join exactly; the 2 rows without one, 28 November 12:00 and 13:00, have no shadow row).
+
+### Clarification for both analysts (send in these words)
+"Clarification 1 to the specification version 1.1 (section 1.3 and check B03). (a) Add `replay_predTs` to the fidelity columns of 1.3; it is read as text and is covered by S11 like the other names. (b) In B03 every comparison is of the field text exactly as read from the file, before any conversion to a number, for the fidelity columns and for the shadow S columns `predTs, rawUnc, corrUsed, predictedCFS, lfCap, porQ`. (c) A fidelity row with `replay_predTs` non-blank for which shadow S has no row with that `predTs` counts as one violation of B03. (d) Each fidelity row counts at most once in B03, however many of its fields differ."
+
+Nothing else the analysts need changes.
