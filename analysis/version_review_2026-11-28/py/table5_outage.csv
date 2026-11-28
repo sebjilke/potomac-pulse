@@ -1,0 +1,8 @@
+item,value
+runs,50
+runs_failed,25
+runs_predicted,25
+hours_in_window,23
+hours_without_predicted_run,3
+scored_in_window_S,2
+hard_skipped_in_window_S,0

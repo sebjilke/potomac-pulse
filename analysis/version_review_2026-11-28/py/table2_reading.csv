@@ -1,0 +1,5 @@
+measure,yardstick,n_S,n_R,mape_S,mape_R,ratio_R_over_S,fidelity_pass,label
+shown,y1,312,312,9.684902,3.889524,0.401607,1,step caused it
+shown,y2,312,312,11.077328,5.435273,0.490666,1,
+raw,y1,312,312,22.988058,23.896931,1.039537,1,
+raw,y2,312,312,23.020808,23.935885,1.039750,1,
