@@ -164,3 +164,17 @@ The two-way form of the rule stays out: it would be a new rule written after see
 ## 15. Roles and cost
 
 Orchestrator: plan, rulings, report. Sonnet: specification, the two analysts, the compare tool. Opus: specification review, third audit. About the size of the creek look.
+
+## 16. The owner's confirmation (2026-11-28, 3:51 PM Eastern, 20:51 UTC)
+
+Asked the three questions of section 13 with the orchestrator's recommendations ("1. Yes to the method? My recommendation: yes. 2. Cap part in or out, and which looser setting? My recommendation: in, with 125%. 3. Does a reading that is too high cost you the same as one that is too low? This one is yours."), the owner answered: **"1. yes 2. ok 3. same"**.
+
+So: the method of sections 2 to 8 is confirmed; Part B is in, with the 125% cap (C125) as the looser candidate beside the lower limit F0; a too-high and a too-low reading weigh the same, so the readings of section 7 stand as written. Before this answer he had asked "explain the method before i guve an ok" and was given the method in plain words.
+
+Notes for the specification, fixed by the orchestrator before it is written (they close forks; they change no rule of section 7):
+1. **Old readings.** Groups 1 to 10 are formed after the hours with a Little Falls reading more than 2 hours old are taken out; group 11 holds those hours alone. So every table of groups 1 to 10 is on the hours the reading rules use.
+2. **R1 and R2** are read against yardstick 2 in six cells each (two periods, three clocks); the same figures against yardstick 1 are reported beside them without a label.
+3. **R4** needs both conditions in all twelve cells (two periods, three clocks, two yardsticks).
+4. **R5** is read separately for Little Falls rising and for not rising. A band above 1.2 is judged when it has at least 100 hours in both periods at the central clock. Its label is "the model was nearer" if the median of T / L is at or above h in all twelve cells, "the cap was nearer" if it is below h in all twelve, else "mixed". The overall label of a split follows from its judged bands as section 7 says.
+5. **R3's placebo** is the creek look's second placebo, built and restricted to its hours as that specification does.
+6. The specification states the expected count of hours of every group before the analysts start. Counting hours is allowed for this; no error and no comparison of numbers is computed while writing it.
