@@ -112,3 +112,11 @@ The auditor's strongest argument (the code question is closed; ask the owner whi
 4. **Not now:** the old rules against today's over 15 years.
 
 A plain yes confirms all four as written.
+
+## 11. The owner's confirmation (2026-11-28, about 8:20 am Eastern; recorded 8:34 am)
+
+The owner's words on the four points of section 10: "1. yes". Asked which number had looked better before November (the Great Falls number on the card, the accuracy line and chart, or both), he answered: "the GF number".
+
+- The four points are confirmed as written: the step replay read by the rule of section 4; November's scored estimates under the rules of before November; a read-only pull from the public USGS service; and, not now, the old rules over 15 years.
+- Because it was the number on the card: the card uses the same estimate code and the server's learned corrections, so the step replay speaks to it. What the replay cannot show is how fresh the readings on the owner's device were before 10 November (Part 4 lists the browser changes as facts).
+- The work started at once: the job's log was exported read-only and frozen with checksums, and two builders were started (the inputs and the two replays; the code comparison and the old rules).

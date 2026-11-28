@@ -1,0 +1,119 @@
+--- makeGFPrediction@bfb2da9 (A, v37.20)
++++ makeGFPrediction@56f0a4c (D, v39.16)
+@@ -1,4 +1,4 @@
+-function makeGFPrediction(usgsData, porHistory, waterTempC = null, correctionBins = {}) {
++function makeGFPrediction(usgsData, porHistory, waterTempC = null, correctionBins = {}, trace = null) {
+     const { data, gauges } = usgsData;
+ 
+     const lf = data[gauges.lf];
+@@ -22,23 +22,51 @@
+     let mult = getFlowMultiplier(lf.q);   // scalar (server returns a number); lf.q guaranteed by the !lf?.q guard above
+     let travelPoRtoGF = getPoRtoGFTravelTime(mult, porRiseRate);
+     let historicPoR = null;
++    // v39.2 (A3): audit-only locals. `stop` says which exit ended the loop, `passes` how many bodies
++    // ran, `travelPoRtoGF0` the first travel time. None is read by model code.
++    const travelPoRtoGF0 = travelPoRtoGF;
++    let stop = 'max_iter';
++    let passes = 0;
+     for (let iteration = 0; iteration < 3; iteration++) {
++        passes = iteration + 1;
+         const tryHistoric = getPoRFromHistory(porHistory, travelPoRtoGF);
+-        if (!tryHistoric) break;
++        if (!tryHistoric) { stop = historicPoR ? 'hist_lost' : 'no_hist'; break; }
+         historicPoR = tryHistoric;
+         const historicMult = getFlowMultiplier(historicPoR.cfs);   // bare scalar — NO .mult (server getFlowMultiplier returns a number)
+         const newTravelTime = getPoRtoGFTravelTime(historicMult, porRiseRate);
+-        if (Math.abs(newTravelTime - travelPoRtoGF) < 1.0) break;  // converged: keep current historicPoR / travel / mult
++        if (Math.abs(newTravelTime - travelPoRtoGF) < 1.0) { stop = 'converged'; break; }  // converged: keep current historicPoR / travel / mult
+         travelPoRtoGF = newTravelTime;
+         mult = historicMult;
+     }
+     const travelGFtoLF = getGFtoLFTravelTime(mult, porRiseRate);
++    if (trace) {
++        trace.rate = porRiseRate ? porRiseRate.ratePerHour : null;
++        trace.rst = porRiseRate ? porRiseRate.flowState : null;
++        trace.t0 = travelPoRtoGF0;
++        trace.t = travelPoRtoGF;
++        trace.it = passes;
++        trace.stop = stop;
++        trace.mult = mult;
++        trace.nohist = historicPoR === null;
++        trace.gf2lf = travelGFtoLF;
++        // The selected reading's time. getPoRFromHistory returns age, not the timestamp; reading
++        // times are minute-aligned, so rounding to the minute recovers it exactly.
++        trace.histTs = historicPoR ? Math.round((Date.now() - historicPoR.actualHoursAgo * 3600000) / 60000) * 60000 : null;
++        trace.histCfs = historicPoR ? historicPoR.cfs : null;
++        trace.histAgo = historicPoR ? historicPoR.actualHoursAgo : null;
++    }
+ 
+     // Tributary contributions (real-time gauge data, with drainage-area fallbacks)
+     const monocacyFlow = monocacy?.q || (lf.q * TRIB_FALLBACK.monocacy);
+     const gooseFlow = goose?.q || (lf.q * TRIB_FALLBACK.goose);
+     const broadRunFlow = broadRun?.q || (lf.q * TRIB_FALLBACK.broadRun);
+     const senecaFlow = seneca?.q || (lf.q * TRIB_FALLBACK.seneca);
++    if (trace) {
++        trace.monoFlow = monocacyFlow; trace.gooseFlow = gooseFlow;
++        trace.brFlow = broadRunFlow; trace.senFlow = senecaFlow;
++        trace.fbMono = !monocacy?.q; trace.fbGoose = !goose?.q;
++        trace.fbBr = !broadRun?.q; trace.fbSen = !seneca?.q;
++    }
+ 
+     let porEstimateCFS;
+     let useTimeShifted = false;
+@@ -46,25 +74,30 @@
+     if (historicPoR) {
+         porEstimateCFS = historicPoR.cfs + monocacyFlow + gooseFlow + broadRunFlow + senecaFlow;
+         useTimeShifted = true;
++        if (trace) { trace.preCfs = porEstimateCFS; trace.preShifted = true; }
+ 
+         // PoR-delta staleness correction: if PoR has changed significantly
+         // since the time-shifted reading, scale the estimate proportionally.
+         // Uses decay factor to account for wave travel (not all change has reached GF yet).
+         const porChangeRatio = por.q / historicPoR.cfs;
+         const porChangePct = (porChangeRatio - 1) * 100;
++        if (trace) { trace.pct = porChangePct; trace.deltaOn = Math.abs(porChangePct) > 5; }
+ 
+         if (Math.abs(porChangePct) > 5) {
+             const fractionElapsed = Math.min(1.0, (historicPoR.actualHoursAgo || 0) / Math.max(1, travelPoRtoGF));
+             const decayFactor = Math.min(DECAY_CAP, Math.sqrt(fractionElapsed));  // v28.0: lowered from 0.75
+             const appliedRatio = 1 + (porChangeRatio - 1) * decayFactor;
+             const rawEstimate = porEstimateCFS;
++            if (trace) { trace.decay = decayFactor; trace.ratio = appliedRatio; }
+             porEstimateCFS = Math.round(porEstimateCFS * appliedRatio);
+             console.log(`📊 PoR-delta correction: ${porChangePct > 0 ? '+' : ''}${porChangePct.toFixed(1)}%. ` +
+                 `Decay: ${(decayFactor*100).toFixed(0)}%. Estimate: ${rawEstimate} → ${porEstimateCFS} cfs`);
+         }
+     } else {
+         porEstimateCFS = por.q + monocacyFlow + gooseFlow + broadRunFlow + senecaFlow;
++        if (trace) { trace.preCfs = porEstimateCFS; trace.preShifted = false; }
+     }
++    if (trace) trace.porEst = porEstimateCFS;
+ 
+     // Edwards Ferry power-law estimate with cold-water adjustment
+     // Cold water (≤10°C): 160 × EF^2.36
+@@ -99,6 +132,7 @@
+ 
+         // Discrepancy guard: >50% difference likely means ice/backwater/malfunction
+         const discrepancy = Math.abs(efEstimateCFS - porEstimateCFS) / porEstimateCFS;
++        if (trace) { trace.efDisc = discrepancy; trace.efSkip = discrepancy > 0.50; }
+         if (discrepancy > 0.50) {
+             console.log(`⚠️ Skipping EF: ${Math.round(discrepancy*100)}% discrepancy`);
+             estimatedCFS = porEstimateCFS;
+@@ -118,9 +152,16 @@
+     // (the ceiling never censors it), and the correction bin is taken off it, so the bin the
+     // correction is APPLIED from is the same bin the EMA LEARNS into.
+     const rawFinalUnclipped = estimatedCFS;
+-    const { flowBin, correction, correctedFinal, ceilingApplied } = applyGFCorrection({
++    const { flowBin, correction, correctedFinalUnclipped, correctedFinal, ceilingApplied } = applyGFCorrection({
+         rawFinalUnclipped, lfCFS: lf.q, correctionBins, flowState
+     });
++    if (trace) {
++        trace.rawUnc = rawFinalUnclipped;
++        trace.corr = correction;
++        trace.unc = correctedFinalUnclipped;
++        trace.ceilLim = lf.q * CEILING_RATIO;
++        trace.ceilBound = ceilingApplied;
++    }
+     if (correction !== 0) {
+         console.log(`🎯 EMA correction (${flowBin}/${flowState}): raw ${Math.round(rawFinalUnclipped)} − ${Math.round(correction)} = ${Math.round(correctedFinal)} cfs${ceilingApplied ? ' (ceiling)' : ''}`);
+     } else if (ceilingApplied) {

@@ -1,0 +1,53 @@
+Part 1: makeGFPrediction, export A (bfb2da9, v37.20) vs export D (56f0a4c, v39.16)
+Script: tools/cmp_estimate.mjs (copy of the auditor's cmp_estimate.mjs; changes listed in part3_README.md)
+Run: 2026-11-28T13:28:07Z  node v24.12.0
+Input hourly file: rising-limb-travel-backtest/hourly_backtest_data_v39.csv  md5 d8813965e4fd57083423eaf699e53e08
+Input corrections: snapshot-2026-11-10-gf.json  md5 561f2b8ea85debd31a682b77dc2e9886
+A scheduled-update.js md5 6ee79db9565a81a186c98b24f8eed73d  shared/model.js md5 f793640e5f54968e5ae56231db4a46af
+D scheduled-update.js md5 2f087a3491341c5e2bb444162a926646  shared/model.js md5 59ee150bf8294bd7b835aa84fccb64d8
+Hours compared (rows with Point of Rocks > 0 and Little Falls > 0): none-corrections 126042, live-corrections 126042
+Compared fields (per hour, A vs D, timestamp excluded): see FIELDS list. A count is the number of hours on which the field differs; fields absent from the count list differ on 0 hours.
+Negative control: same script with a copy of A as 'D' with DECAY_CAP changed 0.50 to 0.49 is reported in part3_README.md
+----- raw output -----
+{
+ "none": {
+  "n": 126042,
+  "diff": {
+   "AD": 0
+  },
+  "maxAbs": {
+   "AD": 0
+  },
+  "first": {}
+ },
+ "snap": {
+  "n": 126042,
+  "diff": {
+   "AD": 0
+  },
+  "maxAbs": {
+   "AD": 0
+  },
+  "first": {}
+ }
+}
+FIELDS {
+ "none": {
+  "__hours": 126042,
+  "__fieldsChecked": "ceilingApplied,correctionApplied,efEstimateCFS,efModelType,efStage,efWeight,flowBin,flowState,gooseCFS,historicPorCFS,lfCFS,monocacyCFS,porCFS,porEstimateCFS,predictedCFS,predictedStage,rawFinalCFS,rawFinalStage,travelTimeGFtoLF,useEfEnsemble,useTimeShifted,validationDue,waterTempC"
+ },
+ "snap": {
+  "__hours": 126042,
+  "__fieldsChecked": "ceilingApplied,correctionApplied,efEstimateCFS,efModelType,efStage,efWeight,flowBin,flowState,gooseCFS,historicPorCFS,lfCFS,monocacyCFS,porCFS,porEstimateCFS,predictedCFS,predictedStage,rawFinalCFS,rawFinalStage,travelTimeGFtoLF,useEfEnsemble,useTimeShifted,validationDue,waterTempC"
+ }
+}
+
+----- summary (written after the run) -----
+Hours compared: 126042 (with no corrections) and 126042 (with the live corrections of snapshot-2026-11-10-gf.json).
+Hours that differ, per returned field of makeGFPrediction (A vs D, timestamp excluded), both correction sets:
+  ceilingApplied 0, correctionApplied 0, efEstimateCFS 0, efModelType 0, efStage 0, efWeight 0, flowBin 0, flowState 0,
+  gooseCFS 0, historicPorCFS 0, lfCFS 0, monocacyCFS 0, porCFS 0, porEstimateCFS 0, predictedCFS 0, predictedStage 0,
+  rawFinalCFS 0, rawFinalStage 0, travelTimeGFtoLF 0, useEfEnsemble 0, useTimeShifted 0, validationDue 0, waterTempC 0.
+  Whole-object differing hours: 0 (diff.AD = 0, maxAbs predictedCFS difference 0).
+Negative control (the tool does detect a difference): the same script with D replaced by a copy of A in which DECAY_CAP
+  was changed from 0.50 to 0.49 reports predictedCFS differing on 56,980 of 126,042 hours (no corrections), rawFinalCFS 68,798, flowBin 115.
