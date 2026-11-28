@@ -204,3 +204,75 @@ Complete apart from the changes the findings make (new columns in A1, A5, B1, B2
 ## H. Feasibility (base R, Python standard library)
 
 Feasible. The shadow file parses in about 2 seconds in Python with `csv`; base R `read.csv` with `colClasses` "NULL" for the other 80 columns did the same job in the clock build. The heaviest pieces: P1 (one sort of up to 720 values per hour key, about 131,000 keys, cached by key) and the resampling (168 rows x 2,000 draws x 85 blocks, about 29 million multiply-adds); both run in well under a few minutes in either language. The 5-minute grids are trivial. Nothing needs a function that base R lacks; `pow`, `floor`, `sprintf("%.6f")` and sorting doubles behave identically on this arm64 machine.
+
+## Second pass on version 1.1
+
+Reviewed file: `ANALYSIS_SPEC.md` version 1.1, 599 lines, SHA-256 `b0699864fe08007f43b748d2ae169d58a31ea5cd303598cf511eefc22c5d06bf` (checked); `ANALYSIS_SPEC_v1.0.md` still `bc44d04a...a46373` (checked). Read in full, every change of section 16 traced to its section.
+
+### Verdict: READY AFTER THREE SMALL TEXT CHANGES
+
+Every finding of the first pass is resolved, and two of them have a gap. Three edits are still needed before the analysts start: R1, R2 and R3 below. They are text only and change no definition. Once they are applied word for word, the specification is READY and needs no third pass. R4 is optional.
+
+- **R1 (required; two analysts could write different values).** In 8.3 the values of `label_differs`, `label_differs_central` and `label_differs_number` are not stated for the rows `main_central`, `main` (for `_central`) and the `shown` label rows. `reading_rule.csv` is compared byte for byte, so the gap must be closed. Replace the `label_differs` bullet of 8.3 with: "- On `label` rows: `label_differs` is 0 on `main`, blank on `main_central`, and on `L1`, `L3`, `L5` it is 1 if the label differs from the label of `main` of the same number, else 0. `label_differs_central` is blank on `main` and on `main_central`, and on `L1`, `L3`, `L5` it is 1 if the label differs from the label of `main_central` of the same number, else 0. `label_differs_number` is blank on every `shown` label row, and on every `precap` label row it is 1 if the label differs from the `shown` label of the same case id, else 0."
+- **R2 (required; my own first-pass text leaked an expectation into the specification).** Section 13 item 4 says the Dead Run view "scales a 2 square mile hydrograph about thirtyfold by volume" and "its peak is then far above Difficult Run's". Both are numbers I saw, not rules; the analysts read section 13 too. Item 5 says "When only the floor scenario is unrefuted", which hints at which scenarios A5 will refute. Replacements:
+  - Item 4, the bracket after "the Dead Run shape as the second view": "(the report states the scale `s` of check E04 and the largest `n_dead` of `A1_deadshape_rows.csv` beside the peak of Difficult Run in `A4_peaks.csv`, and says that a refutation of this view is a refutation of the shape, not further evidence against the main view; rows with state `impossible` are named as such)".
+  - Item 5, last sentence: "When all unrefuted cases share one scenario, the `_unrefuted` range of `B2_envelope.csv` is a range over clocks only; the report then says so."
+- **R3 (required, wording).** Open point 5 (section 14) still says "the clock set by the Little Falls flow at the estimate time (as in A1)". That contradicts the corrected 6.5 (F14). Replace with: "the clock set by the Little Falls reading at the estimate time itself (A1 uses the reading the run held, about 11 minutes older)".
+- **R4 (optional; ruling on gap-fill 1).** The writer's choice is unambiguous and harmless, so it can stay. But it runs against the intent of F6: run properties (`lf_q`, `lf_age_min`, `dr_q`) are written on `app` rows, and only creek-water quantities are blank. `dr_age_min` is a run property. Preferred text in 6.1: add `dr_age_min` after `dr_q` in the list of columns written on `app` rows, and remove it from the blank list.
+
+### Status of the first-pass findings
+
+| Finding | Status | Where |
+|---|---|---|
+| F1 | RESOLVED. One gap remains in the `label_differs*` values (R1) | 8.1, 8.2, 8.3, 9.2 (18), 11 (B11, B12), 12, 13 (7), 14 (11) |
+| F2 | RESOLVED | 7.2, 7.3, 7.10, 9.2 (11), 12, 14 (12) |
+| F3 | RESOLVED | 6.5, 9.2 (6), 13 (3) |
+| F4 | RESOLVED | 7.2, 7.5, 8.2, 9.2, 13 (7) |
+| F5 | PARTIAL. The report note is in, but it carries my numbers (R2) | 13 (4) |
+| F6 | RESOLVED (`dr_age_min`, see R4) | 6.1, 6.2 |
+| F7 | RESOLVED | 6.1 |
+| F8 | RESOLVED | 11 |
+| F9 | RESOLVED | 11 (M01, M02) |
+| F10 | RESOLVED. U21's fixed input is right: 2 outside, 2 missing, 1 evaluated, 0 below | 11 (U21) |
+| F11 | RESOLVED | 11 (S15, S17) |
+| F12 | RESOLVED | 2.2 |
+| F13 | RESOLVED. 38 columns counted | 6.1, 9.2 (1) |
+| F14 | PARTIAL. 6.5 is corrected; open point 5 still has the old wording (R3) | 6.5, 14 (5) |
+| F15 | RESOLVED | 7.5, 7.9, 9.2 (9, 14) |
+| F16 | RESOLVED. The set of hours is named | 11 (I04), 9.2 (19) |
+| F17 | RESOLVED | 14 (12) |
+| F18 | RESOLVED. Gap in values (R1) | 8.2, 8.3 |
+| F19 | RESOLVED | 7.1, 9.2 (10) |
+| F20 | PARTIAL. All four notes are in; one carries a hint (R2) | 13 (3, 5), 14 (14) |
+| F21 | RESOLVED | 7.3, 4.6 |
+
+Open-point rulings: all 24 are RESOLVED as ruled.
+- 11 and 12 are rewritten in 14 to match F1 and F2.
+- 14's wording is changed as asked.
+- 19 is now carried by 6.1 and 6.2, which blank the creek columns on `app` rows.
+- 5 needs R3.
+
+### Gap-fills and added wording
+
+1. `dr_age_min` blank on `app` rows: unambiguous and acceptable; R4 is preferred.
+2. Five label rows per number (`main`, `main_central`, `L1`, `L3`, `L5`), 40 rows: correct. My 38 came from F1 and was written before F18 added `main_central`. 2 x (9 + 6 + 5) = 40 is right. The values of the `label_differs*` columns on the new row are the gap of R1.
+3. "for that number" in 8.1: correct, and it is what F1 meant.
+4. The sentence on `app` rows in 6.1 and 6.2: correct, and it adds no number.
+5. Row order of 8.2 (`row_type`, then `number`, then the cases): stated and consistent with "9 for `shown`, then 9 for `precap`". `refuted_event` blank on every row that is not `case_main`: consistent with 8.2 and with the key list.
+
+### Internal consistency
+
+- **Files:** 20; 9.2 and 12 agree.
+- **Checks:** 100. The table holds U01 to U24, S01 to S28, E01 to E09, G01 to G14, B01 to B12, I01 to I04 and M01 to M09, and the count line says U 24, S 28, E 9, G 14, B 12, I 4, M 9. The order sentence of 11 lists I01 to I04.
+- **Row counts:** `B2_errors` 3 x 2 x 7 x 2 x 3 x 3 = 756; `reading_rule` 40; A1 232 with 38 columns (counted); `A1_deadshape_rows` 18 columns; `A5_refuted` 15 rows with 14 columns (two new); B1 16 columns; B3 23 columns; `listing_rows` 13 columns.
+- **Keys:** B2 `source,period,group,number,clock,scenario`; reading rule `row_type,number,clock,scenario`. Both are unique under the stated orders (`case_main` by `number,clock,scenario`; `case_lag` and `label` by `number,scenario`).
+- **Sets and orders:**
+  - Every new count names its set: I04 (set of the real case, group `lf_rising`, period `test`); `n_below_lf_alone` (the evaluated points); `n_below_truthgrid` (433 truth-time points, missing skipped); `n_within_breaks_floor_lf_below` (the hours of that row).
+  - Every changed file states its full row order (B1, B2, B3, A5, the listing, the reading rule).
+  - B12 now reads `<shown>:<precap>`.
+- **Section references:** checked; none points to a wrong section.
+- **Small point, no change needed:** B3 and B2 write `refuted_event` on the placebo rows too; the rule says so (same clock and scenario), so it is unambiguous.
+
+### Leak check
+
+Apart from R2, none of my "numbers seen by the reviewer" is in version 1.1: no P0 value, no minutes, no minimum flow at the falls, and no statement of which scenario is refuted. The band "between 45 and 75 minutes" in 13 item 3 is symmetric about the plan's 60 and is a report rule, not an expected value.
