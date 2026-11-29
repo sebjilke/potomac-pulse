@@ -369,7 +369,7 @@ The review of specification version 1.1: ready after changes; 1 blocker, 1 major
 | 4 to 8 | Minor. What is written on a fallback hour; element-wise minimum and maximum in R; the period of a rise; an empty set; the check file after a stop | Accepted as worded by the reviewer. |
 | 9 | Minor. Groups 4 to 6 of section 5 are not fixed at the hour: they come from the rise list, which was built knowing the whole rise | Accepted. The heading of section 5 overstates on this point. No reading uses these groups; the report may not call them fixed at the hour. |
 | 10 to 12 | Minor. The limits of section 10 in the report; YE is not a candidate; the written guesses 8 and 9 may be checked | Accepted. |
-| 13 | Minor. The specification does not give every number on every group (section 6) | Accepted with the reviewer's small addition: C125 and F0 are also shown on the two Edwards Ferry groups, as description, never to rank the candidates. The other old numbers are not shown on the new groups; the count of paired intervals is about 5,300, not 5,900. |
+| 13 | Minor. The specification does not give every number on every group (section 6) | Accepted with the reviewer's small addition: C125 and F0 are also shown on the two Edwards Ferry groups, as description, never to rank the candidates. The other old numbers are not shown on the new groups; the count of paired intervals is 5,472 (the specification's exact count), not about 5,900. |
 | 14, 15 | Minor. A count of the hours where the two caps round to the same number (the reviewer's count: 6); one more identity that stops the run | Accepted. |
 | 16, 17 | Minor. Wording; numbering | Accepted. |
 
