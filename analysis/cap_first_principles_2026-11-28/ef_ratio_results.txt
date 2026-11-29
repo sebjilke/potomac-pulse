@@ -1,0 +1,6 @@
+cap: hours 124456; truth above ceiling 1833 (1.47%); looser than today's cap on 0 hours (0.00%)
+C2: hours 124456; truth above ceiling 849 (0.68%); looser than today's cap on 61934 hours (49.76%), of which truth really above 1.2xLF on 1159 (1.9%), median ceiling/truth there 1.32
+C3: hours 124456; truth above ceiling 1127 (0.91%); looser than today's cap on 39416 hours (31.67%), of which truth really above 1.2xLF on 1297 (3.3%), median ceiling/truth there 1.20
+On the 1833 hours where today's cap's premise fails: truth/cap median 1.10; truth/C3 median 1.03; C3 still below truth on 1127 (61.5%)
+Means on LF rising hours: |LF now/truth-1| 8.6%; |LF x EF ratio/truth-1| 5.5%; all hours: LF now 3.0%, LF x ratio 2.1% (n=124456)
+Plain estimates on LF rising hours (n=9101): |LF now/truth-1| median 6.0%, 90th 18.8%; |LF x EF ratio/truth-1| median 2.5%, 90th 13.8%

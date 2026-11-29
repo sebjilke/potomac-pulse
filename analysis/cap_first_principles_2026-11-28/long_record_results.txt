@@ -1,0 +1,32 @@
+rows: 130416  first 2011-12-01 05:00:00  last 2026-11-09 23:00:00
+
+Q1 k=3h: hours 128491, LF(t+k) > 1.2*LF(t-1) in 2239 hours = 1.74%  (~150 hours per year)
+   by LF band: 0-3000: 499/30333 = 1.6%; 3000-6000: 503/28745 = 1.7%; 6000-12000: 500/33141 = 1.5%; 12000-25000: 438/24380 = 1.8%; 25000-50000: 234/9222 = 2.5%; 50000-up: 65/2670 = 2.4%
+
+Q1 k=4h: hours 128051, LF(t+k) > 1.2*LF(t-1) in 3198 hours = 2.50%  (~215 hours per year)
+   by LF band: 0-3000: 662/30216 = 2.2%; 3000-6000: 703/28671 = 2.5%; 6000-12000: 704/33035 = 2.1%; 12000-25000: 664/24292 = 2.7%; 25000-50000: 359/9168 = 3.9%; 50000-up: 106/2669 = 4.0%
+   breach hours by month: 1:360 2:184 3:144 4:166 5:289 6:284 7:365 8:319 9:369 10:240 11:174 12:304
+
+Q1 k=6h: hours 127990, LF(t+k) > 1.2*LF(t-1) in 5085 hours = 3.97%  (~341 hours per year)
+   by LF band: 0-3000: 978/30200 = 3.2%; 3000-6000: 1079/28644 = 3.8%; 6000-12000: 1185/33025 = 3.6%; 12000-25000: 1033/24285 = 4.3%; 25000-50000: 622/9168 = 6.8%; 50000-up: 188/2668 = 7.0%
+
+Q1 k=8h: hours 127947, LF(t+k) > 1.2*LF(t-1) in 6901 hours = 5.39%  (~463 hours per year)
+   by LF band: 0-3000: 1310/30193 = 4.3%; 3000-6000: 1397/28625 = 4.9%; 6000-12000: 1718/33015 = 5.2%; 12000-25000: 1403/24279 = 5.8%; 25000-50000: 802/9168 = 8.7%; 50000-up: 271/2667 = 10.2%
+
+Events (k=4h breach hours grouped, gap > 24h): 400 events in ~14.9 years; median breach hours per event 6
+
+Q2 k=4h signal [EF-implied > 1.2*LF] at t: on 18850 hours; of those, LF really rose >20%: 1650 (8.8%). Signal off on 106592 hours; LF rose >20% anyway: 1533 (1.44%). Share of all breaches the signal flagged: 51.8%
+
+Q2 k=4h signal [PoR+4 creeks > 1.2*LF] at t: on 17607 hours; of those, LF really rose >20%: 1953 (11.1%). Signal off on 103490 hours; LF rose >20% anyway: 954 (0.92%). Share of all breaches the signal flagged: 67.2%
+
+Q2 k=6h signal [EF-implied > 1.2*LF] at t: on 18829 hours; of those, LF really rose >20%: 2367 (12.6%). Signal off on 106552 hours; LF rose >20% anyway: 2662 (2.50%). Share of all breaches the signal flagged: 47.1%
+
+Q2 k=6h signal [PoR+4 creeks > 1.2*LF] at t: on 17609 hours; of those, LF really rose >20%: 3107 (17.6%). Signal off on 103450 hours; LF rose >20% anyway: 1569 (1.52%). Share of all breaches the signal flagged: 66.4%
+Q3 k=4h ceiling 1.2*LF (today): common hours 118541; truth-proxy above ceiling in 2892 (2.44%); median ceiling/truth 1.21; worst truth/ceiling 4.46
+Q3 k=4h ceiling max(1.2*LF, 1.1*EF-implied): common hours 118541; truth-proxy above ceiling in 1429 (1.21%); median ceiling/truth 1.22; worst truth/ceiling 4.21
+Q3 k=4h ceiling max(1.2*LF, 1.1*(PoR+creeks)): common hours 118541; truth-proxy above ceiling in 1033 (0.87%); median ceiling/truth 1.23; worst truth/ceiling 4.02
+Q3 k=6h ceiling 1.2*LF (today): common hours 118503; truth-proxy above ceiling in 4620 (3.90%); median ceiling/truth 1.22; worst truth/ceiling 4.98
+Q3 k=6h ceiling max(1.2*LF, 1.1*EF-implied): common hours 118503; truth-proxy above ceiling in 2557 (2.16%); median ceiling/truth 1.23; worst truth/ceiling 4.45
+Q3 k=6h ceiling max(1.2*LF, 1.1*(PoR+creeks)): common hours 118503; truth-proxy above ceiling in 1663 (1.40%); median ceiling/truth 1.24; worst truth/ceiling 4.33
+Q4 k=4h: among the 3183 hours where the cap's premise failed, max(1.2*LF,1.1*EF) still failed in 1501 (47.2%)
+Q4 k=6h: among the 5029 hours where the cap's premise failed, max(1.2*LF,1.1*EF) still failed in 2647 (52.6%)

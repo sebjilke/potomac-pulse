@@ -1,0 +1,16 @@
+
+[central clock, GF->LF = 0.36 x EF->LF; e.g. 2.4 h at 12,000 cfs, 4.2 h at 3,000]
+hours 127873; premise fails (LF later > 1.2 x LF now) on 1856 = 1.45%; separate episodes (gap>24h) 315 = 21 per year
+  by LF band: 0-3000: 2.4% of 30221; 3000-6000: 1.8% of 28542; 6000-12000: 1.1% of 33073; 12000-25000: 0.7% of 24206; 25000-up: 0.6% of 11831
+  on Little Falls rising hours (LF now > 1.10 x LF 6 h before): fails on 935 of 9314 = 10.0%
+  when it fails, truth / cap: median 1.10, 90th pct 1.47
+  ceiling max(1.2xLF, 1.15xEFbound): truth above it on 851 of 124828 = 0.68%; on the hours where today's cap's premise fails, truth/C2 median 0.96
+  as plain estimates of the truth on LF rising hours (n=9131): |LF now / truth - 1| median 6.0%; |EFbound / truth - 1| median 17.2%
+
+[long-end stand-in clock, GF->LF = 0.45 x EF->LF; e.g. 3.0 h at 12,000 cfs, 5.2 h at 3,000]
+hours 127824; premise fails (LF later > 1.2 x LF now) on 2468 = 1.93%; separate episodes (gap>24h) 353 = 24 per year
+  by LF band: 0-3000: 3.0% of 30204; 3000-6000: 2.4% of 28520; 6000-12000: 1.5% of 33064; 12000-25000: 1.1% of 24206; 25000-up: 0.9% of 11830
+  on Little Falls rising hours (LF now > 1.10 x LF 6 h before): fails on 1187 of 9310 = 12.7%
+  when it fails, truth / cap: median 1.10, 90th pct 1.50
+  ceiling max(1.2xLF, 1.15xEFbound): truth above it on 1090 of 124793 = 0.87%; on the hours where today's cap's premise fails, truth/C2 median 0.93
+  as plain estimates of the truth on LF rising hours (n=9128): |LF now / truth - 1| median 7.0%; |EFbound / truth - 1| median 17.2%
