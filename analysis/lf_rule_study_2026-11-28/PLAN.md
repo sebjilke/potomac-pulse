@@ -256,6 +256,8 @@ The audit's answers (section 21): hold the lag; the age belongs in; no bound, bu
 
 ## 18. (new in 3) The rise of 28 to 29 November 2026, as a description of one event
 
+**DECIDED 2026-11-29, 12:38 PM Eastern (17:38 UTC): the owner chose (b), "b it is". The rise is kept sealed as the first case of the later check. Nothing below is run in this study.** No row of the app's log from 2026-11-28 13:02 UTC on is read, exported or summarised, and the gauge readings of the rise after about 02:00 UTC on 29 November (among them the five follow-up pulls in `analysis/cap_first_principles_2026-11-28/data/raw/followup/`) are left unanalysed, until the later check has its own plan with rules fixed in advance. The text below is kept as the record of what was proposed.
+
 **Status after the audit: suspended until the owner has chosen.** The audit (finding 4) showed a cost that the question put to the owner did not state. Once the app's number before the cap and its Little Falls reading are on a table, every candidate can be worked out from them by hand. So reading this rise now uses it up for the later check of all candidates (C125, F0, Y1 and CEF), not only of the Edwards Ferry rule. By the record's average the 180 days of the log hold about one large rise, and this may be it. The owner's choice: (a) describe it now as written below, and the later check starts from rises after 2026-11-30; or (b) read nothing of it now and keep it as the first case of the later check, under that check's own plan with rules fixed in advance. Either way it cannot change any reading of this study. The orchestrator recommends (b). What has been seen of this rise already, and would have to be marked in that later plan: the gauge readings up to about 02:00 UTC on 29 November (memo and check), the app's log up to 13:01 UTC on 28 November (version review), and the app's single run of 20:01 UTC.
 
 **What it is for.** The owner's observation came from this rise. The record of this study ends on 2026-11-09, so the rise is not in it. It is shown beside the study as one table, with no reading and no label.
@@ -326,6 +328,8 @@ What it does not cover, and goes back to him before any analyst starts:
 2. **R7 as changed:** "Edwards Ferry adds" is now judged against "Little Falls now plus its rise", on rising hours with a valid ratio.
 3. **A sentence he was given is withdrawn:** "the later years test that lag on rises it has not seen". The new numbers are in effect in sample.
 4. **The choice of section 18.** His ok to the log rows was given without the cost the audit found. The orchestrator does not treat it as a decision.
+
+**His answer, 2026-11-29, 12:38 PM Eastern (17:38 UTC).** At 12:27 PM he was given the three changes above ("Say so if you object to any of the three. Otherwise they stand"), the withdrawn sentence, and the choice of section 18 with its cost: "(a) Describe it now. You see the whole night soon. It can then never count as a test. (b) Keep it sealed. It becomes the first real test, scored once the rules are fixed. You wait for the picture of that night", with the orchestrator's recommendation of (b). He answered: **"b it is"**. So: the rise of 28 to 29 November stays sealed (section 18); he raised no objection to points 1 to 3, which stand as written in section 7.
 
 ## 23. Rulings on the 19 open points of specification version 1.0 (its section 15)
 
