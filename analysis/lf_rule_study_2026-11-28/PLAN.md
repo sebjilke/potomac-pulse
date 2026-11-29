@@ -356,3 +356,21 @@ All are technical; none changes a rule of section 7. "As written" means the opti
 | 17 | Tolerance of the stopping checks | As written: counts exact; six-decimal values equal as strings or at most 1e-6 apart. |
 | 18 | Number of draws | As written: all 10,000. Version 4 has about 5,900 paired intervals; the longer run time is accepted. |
 | 19 | The counts are the writer's own | Noted. The specification review and the analysts' count checks are their test; the new groups and the fallback hours get expected counts in the same way. |
+
+## 24. Rulings on the specification review, pass 1 (`SPEC_REVIEW_v1.1.md`, 2026-11-29): all 17 accepted
+
+The review of specification version 1.1: ready after changes; 1 blocker, 1 major, 15 minor. The reviewer recounted every new count with code of his own and redid all 11 hand-worked hours; all matched.
+
+| # | Finding | Ruling |
+|---|---|---|
+| 1 | BLOCKER. The ids of the nine accounting checks could be written two ways | Accepted; the id carries the name of the step. |
+| 2 | MAJOR. The specification let CEF become a candidate on R4 alone; this plan (section 11) needs R4 and R6 together | Accepted. A new row states it; the report may call CEF a candidate only when that row says yes. |
+| 3 | Minor, but material. The time given to the water of the Little Falls reading | The rule is kept and named: the stamp of the hourly value is taken as the time of the reading, as Y1 does. So YE and Y1 both aim about 22 minutes past the central yardstick and stay like for like in R7 (c). Read the other way, the group "Edwards Ferry says a front is arriving" would hold about 13% fewer hours. The report states this as a limit. |
+| 4 to 8 | Minor. What is written on a fallback hour; element-wise minimum and maximum in R; the period of a rise; an empty set; the check file after a stop | Accepted as worded by the reviewer. |
+| 9 | Minor. Groups 4 to 6 of section 5 are not fixed at the hour: they come from the rise list, which was built knowing the whole rise | Accepted. The heading of section 5 overstates on this point. No reading uses these groups; the report may not call them fixed at the hour. |
+| 10 to 12 | Minor. The limits of section 10 in the report; YE is not a candidate; the written guesses 8 and 9 may be checked | Accepted. |
+| 13 | Minor. The specification does not give every number on every group (section 6) | Accepted with the reviewer's small addition: C125 and F0 are also shown on the two Edwards Ferry groups, as description, never to rank the candidates. The other old numbers are not shown on the new groups; the count of paired intervals is about 5,300, not 5,900. |
+| 14, 15 | Minor. A count of the hours where the two caps round to the same number (the reviewer's count: 6); one more identity that stops the run | Accepted. |
+| 16, 17 | Minor. Wording; numbering | Accepted. |
+
+**The 13 open points of specification version 1.1 (its section 16):** all confirmed as written, with the reviewer's agreement on each. In short: the plan's groups 12 to 14 carry the ids G15 to G17 and five helper groups are added; fallback hours get their own row in R5b; a ratio of exactly 1 is valid and group 12 uses "above 1" strictly; the order of the R6 rules; five labels for R7; three new output files so that the files of version 1.0 keep their shape; which pairs get intervals; a temperature is "known" when the replay has one (it has none before 2020, so the cold-water exponent never applies in the earlier years; a stated limit); the hand-worked hours were worked by program and redone independently; the accounting of the creek split; the identities run over all base rows; "still below" is strict. **Point 14 (finding 3):** confirmed as above.
