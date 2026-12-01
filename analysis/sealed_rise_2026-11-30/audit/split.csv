@@ -1,0 +1,13 @@
+yardstick,clock,subset,n,at_or_below_cap,above_cap,A_above,B_above,ties_above
+1,central,all,15,9,6,6,0,0
+1,central,rising,15,9,6,6,0,0
+1,long,all,15,8,7,7,0,0
+1,long,rising,15,8,7,7,0,0
+1,short,all,15,15,0,0,0,0
+1,short,rising,15,15,0,0,0,0
+2,central,all,15,9,6,6,0,0
+2,central,rising,15,9,6,6,0,0
+2,long,all,15,8,7,7,0,0
+2,long,rising,15,8,7,7,0,0
+2,short,all,15,15,0,0,0,0
+2,short,rising,15,15,0,0,0,0

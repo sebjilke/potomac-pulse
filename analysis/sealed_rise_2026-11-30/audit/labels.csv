@@ -1,0 +1,19 @@
+yardstick,clock,set,n,A,B,ties,label
+1,central,all,15,15,0,0,the cap helped
+1,central,seen,6,6,0,0,the cap helped
+1,central,not_seen,9,9,0,0,the cap helped
+1,long,all,15,15,0,0,the cap helped
+1,long,seen,5,5,0,0,the cap helped
+1,long,not_seen,10,10,0,0,the cap helped
+1,short,all,15,15,0,0,the cap helped
+1,short,seen,8,8,0,0,the cap helped
+1,short,not_seen,7,7,0,0,the cap helped
+2,central,all,15,15,0,0,the cap helped
+2,central,seen,6,6,0,0,the cap helped
+2,central,not_seen,9,9,0,0,the cap helped
+2,long,all,15,15,0,0,the cap helped
+2,long,seen,5,5,0,0,the cap helped
+2,long,not_seen,10,10,0,0,the cap helped
+2,short,all,15,15,0,0,the cap helped
+2,short,seen,8,8,0,0,the cap helped
+2,short,not_seen,7,7,0,0,the cap helped

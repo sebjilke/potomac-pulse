@@ -1,0 +1,13 @@
+set,cell,n,A,B,tie,label
+not_seen,y1_central,9,9,0,0,the cap helped
+not_seen,y1_long,10,10,0,0,the cap helped
+not_seen,y1_short,7,7,0,0,the cap helped
+not_seen,y2_central,9,9,0,0,the cap helped
+not_seen,y2_long,10,10,0,0,the cap helped
+not_seen,y2_short,7,7,0,0,the cap helped
+all,y1_central,15,15,0,0,the cap helped
+all,y1_long,15,15,0,0,the cap helped
+all,y1_short,15,15,0,0,the cap helped
+all,y2_central,15,15,0,0,the cap helped
+all,y2_long,15,15,0,0,the cap helped
+all,y2_short,15,15,0,0,the cap helped

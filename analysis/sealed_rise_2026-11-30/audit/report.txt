@@ -1,0 +1,16 @@
+missing hours main: []
+missing hours creek: []
+duplicate hours: []
+not predicted main: []
+capped runs main: 15 ['2026-11-28T18', '2026-11-28T19', '2026-11-28T20', '2026-11-28T21', '2026-11-28T22', '2026-11-28T23', '2026-11-29T00', '2026-11-29T01', '2026-11-29T02', '2026-11-29T03', '2026-11-29T04', '2026-11-29T05', '2026-11-29T06', '2026-11-29T07', '2026-11-29T08']
+LF peak in 11-28 12:00..11-30 18:00: 33000.0 at 2026-11-29T14:05:00Z; at/after 11-30 00:00: False
+clause y1 central: n=15 k_at_or_below_cap=9 of_which_seen=6
+clause y2 central: n=15 k_at_or_below_cap=9 of_which_seen=6
+EF diff 2026-11-29T19 logged 9.51 at 2026-11-29T18:45:00Z pull 9.48
+check2: raw 20541 corr 4062 unc 16479.3 lf 12400 lim 14880 final 14880 bound true
+check4 failures: []
+written-down 2026-11-28T23:10:00Z 13400 pull 13400.0
+written-down 2026-11-28T23:15:00Z 13500 pull 13500.0
+written-down 2026-11-28T23:50:00Z 13900 pull 13900.0
+written-down 2026-11-29T00:45:00Z 14900 pull 14900.0
+written-down 2026-11-29T01:50:00Z 16500 pull 16500.0
