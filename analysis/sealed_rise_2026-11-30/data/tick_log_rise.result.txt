@@ -1,0 +1,11 @@
+The one SELECT of tick_log_rise.sql
+Run once by the orchestrator through the database tool on 2026-12-01 at about 21:13 UTC,
+after the owner's ok to the rule (2026-12-01 about 21:10 UTC).
+
+Returned:  n = 86   md5 = 071ce797e01a272bb3fe8f629c6564b5   length = 24303 characters
+Expected:  n = 86 (34 rows of the creek-fed window, 52 rows of the main-stem window)
+
+Saved as tick_log_rise.csv (86 rows and one header line). The text was written byte for byte from the
+tool's answer as this session's record holds it; it was accepted only because its MD5 equals the MD5
+the database returned with it.
+Check: `md5 -q tick_log_rise.csv` prints 071ce797e01a272bb3fe8f629c6564b5.

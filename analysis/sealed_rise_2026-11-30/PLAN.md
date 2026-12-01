@@ -1,7 +1,7 @@
 # Plan: opening the sealed rise of 28 to 29 November 2026
 
 **Version 2, written 2026-11-30, 17:55 UTC (12:55 PM Eastern), after the independent audit of version 1 (`PLAN_AUDIT.md`: ready after changes; 0 blockers, 5 major, 14 minor; all taken up, one in part, see section 16). Version 1 is kept as `PLAN_v1.md`.**
-**Status: awaits the owner's short ok to the rule. Nothing is pulled before it.**
+**Status: the owner said "ok" to the rule on 2026-12-01 at about 4:10 PM Eastern (21:10 UTC), after the rule was put to him in plain words. Sections 0 to 13 are unchanged since version 2 (commit 50bc3ea, pushed 2026-11-30 18:03 UTC, before anything was pulled). The one pull follows this line.**
 Owner's word: "1. open" (2026-11-30, about 10:34 AM Eastern), with the rule written first. His weights: too low and too high count the same, too high slightly worse.
 Starting point: `analysis/lf_rule_study_2026-11-28/PLAN.md` section 18. Where this plan differs from that section, section 12 says so.
 
