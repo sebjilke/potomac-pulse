@@ -232,7 +232,7 @@ The guesses leaned toward the cap, and the night went further that way than gues
 - **The rise is used up.** The log rows of 28 to 30 November are recorded in `TODO.md` as read; they lie in the period reserved for the half-and-half mix check.
 - **Not done here:** the scoring of the first rise above 3,000 cfs since USGS's revision of Point of Rocks (a dated row in `TODO.md`). It waits on your word.
 - **No decision is asked of you.** The plan named one call for you only in the case "the cap hurt" (whether to have a cap with a moving centre and a smaller margin written up). That case did not occur.
-- **Two leftover files are neither committed nor deleted:** `data/0` (a stray scratch file left by the agent that wrote the specification: 86 lines of single digits, it feeds nothing) and `py/__pycache__/`. They are removed on your word.
+- **Two leftover files were deleted on the owner's word (2026-12-01, "yes delete them"):** `data/0` (a stray scratch file left by the agent that wrote the specification: 86 lines of single digits, it fed nothing) and `py/__pycache__/`. Neither was ever committed.
 
 ## Files
 
