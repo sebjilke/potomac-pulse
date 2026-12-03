@@ -1,0 +1,194 @@
+md5 63a7d0cc544bbb251f8c95c25a3200db
+data lines 508
+samples 40 first 2026-11-26T21:38:43Z last 2026-12-03T14:13:06Z days 6.69
+official request failed in 0
+reach 4512772 answered 35 failed 5
+   failed 2026-11-27T09:11:40Z failed:request failed: The read operation timed out
+   failed 2026-11-27T12:57:03Z failed:request failed: The read operation timed out
+   failed 2026-11-30T06:56:28Z failed:request failed: <urlopen error [Errno 8] nodename nor servname provided, or not known>
+   failed 2026-12-01T02:32:39Z failed:request failed: The read operation timed out
+   failed 2026-12-03T14:13:06Z failed:request failed: The read operation timed out
+reach 4710000 answered 37 failed 3
+   failed 2026-11-27T09:11:40Z failed:request failed: The read operation timed out
+   failed 2026-12-01T08:38:36Z failed:request failed: The read operation timed out
+   failed 2026-12-03T02:13:05Z failed:request failed: The read operation timed out
+
+== Presence, our reach, of 35
+  analysisAssimilation 35
+  shortRange 29
+  mediumRange 9
+  mediumRangeBlend 9
+  longRange 10
+  medium without blend 0 blend without medium 0
+  medium AND long 1
+  medium-or-blend AND long 1
+  neither medium(-or-blend) nor long 17
+  longest series {'long': 10, 'medium/blend': 8, 'short': 11, 'nothing': 6}
+  analysisAssimilation last_hours_ahead range over parts -7.4 to -1.3
+  shortRange last_hours_ahead range over parts 14.8 to 15.7
+  mediumRange last_hours_ahead range over parts 195.4 to 231.8
+  mediumRangeBlend last_hours_ahead range over parts 229.8 to 231.8
+  longRange last_hours_ahead range over parts 709.8 to 710.4
+  short max ahead per sample [14.8, 15.2, 15.3, 15.4, 15.7]
+  samples where nothing reached beyond 15.x h (no 10d/blend/30d): 17 of 35 = 49%
+
+== By hour, our reach (samples, analysis, short, medium, blend, long)
+  02 4 4 3 3 3 0  minutes: ['03 02:13', '27 02:13', '28 02:25', '29 02:13']
+  03 1 1 0 0 0 0  minutes: ['30 03:40']
+  06 3 3 0 0 0 0  minutes: ['03 06:13', '28 06:23', '29 06:13']
+  08 1 1 1 1 1 0  minutes: ['01 08:38']
+  10 4 4 4 0 0 3  minutes: ['03 10:13', '28 10:13', '29 10:13', '30 10:48']
+  11 1 1 1 0 0 0  minutes: ['01 11:47']
+  14 6 6 5 4 4 0  minutes: ['01 14:24', '02 14:13', '27 14:13', '28 14:13', '29 14:13', '30 14:39']
+  18 6 6 6 0 0 0  minutes: ['01 18:13', '02 18:13', '27 18:45', '28 18:13', '29 18:13', '30 18:13']
+  21 2 2 2 0 0 2  minutes: ['26 21:38', '26 21:39']
+  22 7 7 7 1 1 5  minutes: ['01 22:13', '02 22:13', '26 22:13', '27 22:34', '28 22:13', '29 22:15', '30 22:13']
+
+== Per-series detail, our reach
+  mediumRange samples 9
+    2026-11-27T02:13:35Z run ['2026-11-26T18:00:00Z'] age 8.2 parts 7 ahead [195.8, 231.8] pts ['204', '240']
+    2026-11-27T14:13:03Z run ['2026-11-27T06:00:00Z'] age 8.2 parts 6 ahead [195.8, 231.8] pts ['204', '240']
+    2026-11-28T14:13:09Z run ['2026-11-28T06:00:00Z'] age 8.2 parts 2 ahead [231.8] pts ['240']
+    2026-11-29T02:13:35Z run ['2026-11-28T18:00:00Z'] age 8.2 parts 4 ahead [195.8, 231.8] pts ['204', '240']
+    2026-11-29T14:13:03Z run ['2026-11-29T06:00:00Z'] age 8.2 parts 3 ahead [195.8, 231.8] pts ['204', '240']
+    2026-12-01T08:38:36Z run ['2026-12-01T00:00:00Z'] age 8.6 parts 7 ahead [195.4, 231.4] pts ['204', '240']
+    2026-12-01T22:13:03Z run ['2026-12-01T12:00:00Z'] age 10.2 parts 2 ahead [229.8] pts ['240']
+    2026-12-02T14:13:11Z run ['2026-12-02T06:00:00Z'] age 8.2 parts 4 ahead [195.8] pts ['204']
+    2026-12-03T02:13:05Z run ['2026-12-02T18:00:00Z'] age 8.2 parts 7 ahead [195.8, 231.8] pts ['204', '240']
+    distinct runs 9 ['2026-11-26T18:00:00Z', '2026-11-27T06:00:00Z', '2026-11-28T06:00:00Z', '2026-11-28T18:00:00Z', '2026-11-29T06:00:00Z', '2026-12-01T00:00:00Z', '2026-12-01T12:00:00Z', '2026-12-02T06:00:00Z', '2026-12-02T18:00:00Z']
+    run hours {18: 3, 6: 4, 0: 1, 12: 1} ages 8.2 to 10.2 parts 2 7
+    part names Counter({'mean': 8, 'member1': 8, 'member5': 6, 'member6': 6, 'member2': 5, 'member4': 5, 'member3': 4})
+  mediumRangeBlend samples 9
+    2026-11-27T02:13:35Z run ['2026-11-26T18:00:00Z'] age 8.2 parts 1 ahead [231.8] pts ['240']
+    2026-11-27T14:13:03Z run ['2026-11-27T06:00:00Z'] age 8.2 parts 1 ahead [231.8] pts ['240']
+    2026-11-28T14:13:09Z run ['2026-11-28T06:00:00Z'] age 8.2 parts 1 ahead [231.8] pts ['240']
+    2026-11-29T02:13:35Z run ['2026-11-28T18:00:00Z'] age 8.2 parts 1 ahead [231.8] pts ['240']
+    2026-11-29T14:13:03Z run ['2026-11-29T06:00:00Z'] age 8.2 parts 1 ahead [231.8] pts ['240']
+    2026-12-01T08:38:36Z run ['2026-12-01T00:00:00Z'] age 8.6 parts 1 ahead [231.4] pts ['240']
+    2026-12-01T22:13:03Z run ['2026-12-01T12:00:00Z'] age 10.2 parts 1 ahead [229.8] pts ['240']
+    2026-12-02T14:13:11Z run ['2026-12-02T06:00:00Z'] age 8.2 parts 1 ahead [231.8] pts ['240']
+    2026-12-03T02:13:05Z run ['2026-12-02T18:00:00Z'] age 8.2 parts 1 ahead [231.8] pts ['240']
+    distinct runs 9 ['2026-11-26T18:00:00Z', '2026-11-27T06:00:00Z', '2026-11-28T06:00:00Z', '2026-11-28T18:00:00Z', '2026-11-29T06:00:00Z', '2026-12-01T00:00:00Z', '2026-12-01T12:00:00Z', '2026-12-02T06:00:00Z', '2026-12-02T18:00:00Z']
+    run hours {18: 3, 6: 4, 0: 1, 12: 1} ages 8.2 to 10.2 parts 1 1
+    part names Counter({'series': 9})
+  longRange samples 10
+    2026-11-26T21:38:43Z run ['2026-11-26T12:00:00Z'] age 9.6 parts 5 ahead [710.4] pts ['120']
+    2026-11-26T21:39:13Z run ['2026-11-26T12:00:00Z'] age 9.7 parts 5 ahead [710.3] pts ['120']
+    2026-11-26T22:13:05Z run ['2026-11-26T12:00:00Z'] age 10.2 parts 5 ahead [709.8] pts ['120']
+    2026-11-28T10:13:07Z run ['2026-11-28T00:00:00Z'] age 10.2 parts 5 ahead [709.8] pts ['120']
+    2026-11-28T22:13:03Z run ['2026-11-28T12:00:00Z'] age 10.2 parts 5 ahead [709.8] pts ['120']
+    2026-11-29T10:13:05Z run ['2026-11-29T00:00:00Z'] age 10.2 parts 5 ahead [709.8] pts ['120']
+    2026-11-30T22:13:09Z run ['2026-11-30T12:00:00Z'] age 10.2 parts 5 ahead [709.8] pts ['120']
+    2026-12-01T22:13:03Z run ['2026-12-01T12:00:00Z'] age 10.2 parts 5 ahead [709.8] pts ['120']
+    2026-12-02T22:13:06Z run ['2026-12-02T12:00:00Z'] age 10.2 parts 5 ahead [709.8] pts ['120']
+    2026-12-03T10:13:04Z run ['2026-12-03T00:00:00Z'] age 10.2 parts 5 ahead [709.8] pts ['120']
+    distinct runs 8 ['2026-11-26T12:00:00Z', '2026-11-28T00:00:00Z', '2026-11-28T12:00:00Z', '2026-11-29T00:00:00Z', '2026-11-30T12:00:00Z', '2026-12-01T12:00:00Z', '2026-12-02T12:00:00Z', '2026-12-03T00:00:00Z']
+    run hours {12: 7, 0: 3} ages 9.6 to 10.2 parts 5 5
+    part names Counter({'mean': 10, 'member1': 10, 'member2': 10, 'member3': 10, 'member4': 10})
+
+== Hours 02 and 14 (10-day), hours 10/21/22 (30-day)
+  02+14 samples 10 with medium 7
+     2026-11-27T02:13:35Z medium blend
+     2026-11-27T14:13:03Z medium blend
+     2026-11-28T02:25:22Z - -
+     2026-11-28T14:13:09Z medium blend
+     2026-11-29T02:13:35Z medium blend
+     2026-11-29T14:13:03Z medium blend
+     2026-11-30T14:39:33Z - -
+     2026-12-01T14:24:37Z - -
+     2026-12-02T14:13:11Z medium blend
+     2026-12-03T02:13:05Z medium blend
+  10/21/22 samples 13 with long 10
+  medium outside 02/14: ['2026-12-01T08:38:36Z', '2026-12-01T22:13:03Z']
+  long outside 10/21/22: []
+  hour 18: [('2026-11-27T18:45:46Z', False, False), ('2026-11-28T18:13:05Z', False, False), ('2026-11-29T18:13:07Z', False, False), ('2026-11-30T18:13:06Z', False, False), ('2026-12-01T18:13:04Z', False, False), ('2026-12-02T18:13:06Z', False, False)]
+  at :13 in hours 02/14: [('2026-11-27T02:13:35Z', True), ('2026-11-27T14:13:03Z', True), ('2026-11-28T14:13:09Z', True), ('2026-11-29T02:13:35Z', True), ('2026-11-29T14:13:03Z', True), ('2026-12-02T14:13:11Z', True), ('2026-12-03T02:13:05Z', True)]
+  not :13 in hours 02/14: [('2026-11-28T02:25:22Z', False), ('2026-11-30T14:39:33Z', False), ('2026-12-01T14:24:37Z', False)]
+  minute distribution all samples Counter({13: 23, 38: 2, 39: 2, 11: 1, 57: 1, 45: 1, 34: 1, 25: 1, 23: 1, 15: 1, 40: 1, 56: 1, 48: 1, 32: 1, 47: 1, 24: 1})
+  any sample (whole series) whose run age in 8-10 h window but series absent:
+    mediumRange 2026-11-26T18:00:00Z samples aged 8-10.3h: [('2026-11-27T02:13:35Z', True)]
+    mediumRange 2026-11-27T06:00:00Z samples aged 8-10.3h: [('2026-11-27T14:13:03Z', True)]
+    mediumRange 2026-11-28T06:00:00Z samples aged 8-10.3h: [('2026-11-28T14:13:09Z', True)]
+    mediumRange 2026-11-28T18:00:00Z samples aged 8-10.3h: [('2026-11-29T02:13:35Z', True)]
+    mediumRange 2026-11-29T06:00:00Z samples aged 8-10.3h: [('2026-11-29T14:13:03Z', True)]
+    mediumRange 2026-12-01T00:00:00Z samples aged 8-10.3h: [('2026-12-01T08:38:36Z', True)]
+    mediumRange 2026-12-01T12:00:00Z samples aged 8-10.3h: [('2026-12-01T22:13:03Z', True)]
+    mediumRange 2026-12-02T06:00:00Z samples aged 8-10.3h: [('2026-12-02T14:13:11Z', True)]
+    mediumRange 2026-12-02T18:00:00Z samples aged 8-10.3h: [('2026-12-03T02:13:05Z', True)]
+    longRange 2026-11-26T12:00:00Z samples aged 8-10.3h: [('2026-11-26T21:38:43Z', True), ('2026-11-26T21:39:13Z', True), ('2026-11-26T22:13:05Z', True)]
+    longRange 2026-11-28T00:00:00Z samples aged 8-10.3h: [('2026-11-28T10:13:07Z', True)]
+    longRange 2026-11-28T12:00:00Z samples aged 8-10.3h: [('2026-11-28T22:13:03Z', True)]
+    longRange 2026-11-29T00:00:00Z samples aged 8-10.3h: [('2026-11-29T10:13:05Z', True)]
+    longRange 2026-11-30T12:00:00Z samples aged 8-10.3h: [('2026-11-30T22:13:09Z', True)]
+    longRange 2026-12-01T12:00:00Z samples aged 8-10.3h: [('2026-12-01T22:13:03Z', True)]
+    longRange 2026-12-02T12:00:00Z samples aged 8-10.3h: [('2026-12-02T22:13:06Z', True)]
+    longRange 2026-12-03T00:00:00Z samples aged 8-10.3h: [('2026-12-03T10:13:04Z', True)]
+
+== Analysis run and age, short presence, our reach
+  2026-11-26T21:38:43Z analysis run ['2026-11-26T17:00:00Z'] newest 1.6 h old
+  2026-11-26T21:39:13Z analysis run ['2026-11-26T17:00:00Z'] newest 1.7 h old
+  2026-11-26T22:13:05Z analysis run ['2026-11-26T17:00:00Z'] newest 2.2 h old
+  2026-11-27T02:13:35Z analysis run ['2026-11-26T20:00:00Z'] newest 3.2 h old NIGHT
+  2026-11-27T14:13:03Z analysis run ['2026-11-27T09:00:00Z'] newest 2.2 h old
+  2026-11-27T18:45:46Z analysis run ['2026-11-27T14:00:00Z'] newest 1.8 h old
+  2026-11-27T22:34:18Z analysis run ['2026-11-27T18:00:00Z'] newest 1.6 h old
+  2026-11-28T02:25:22Z analysis run ['2026-11-27T20:00:00Z'] newest 3.4 h old NIGHT SHORT-EMPTY
+  2026-11-28T06:23:34Z analysis run ['2026-11-27T20:00:00Z'] newest 7.4 h old NIGHT SHORT-EMPTY
+  2026-11-28T10:13:07Z analysis run ['2026-11-28T05:00:00Z'] newest 2.2 h old
+  2026-11-28T14:13:09Z analysis run ['2026-11-28T09:00:00Z'] newest 2.2 h old
+  2026-11-28T18:13:05Z analysis run ['2026-11-28T13:00:00Z'] newest 2.2 h old
+  2026-11-28T22:13:03Z analysis run ['2026-11-28T17:00:00Z'] newest 2.2 h old
+  2026-11-29T02:13:35Z analysis run ['2026-11-28T20:00:00Z'] newest 3.2 h old NIGHT
+  2026-11-29T06:13:13Z analysis run ['2026-11-28T20:00:00Z'] newest 7.2 h old NIGHT SHORT-EMPTY
+  2026-11-29T10:13:05Z analysis run ['2026-11-29T05:00:00Z'] newest 2.2 h old
+  2026-11-29T14:13:03Z analysis run ['2026-11-29T09:00:00Z'] newest 2.2 h old
+  2026-11-29T18:13:07Z analysis run ['2026-11-29T13:00:00Z'] newest 2.2 h old
+  2026-11-29T22:15:22Z analysis run ['2026-11-29T18:00:00Z'] newest 1.3 h old
+  2026-11-30T03:40:52Z analysis run ['2026-11-29T20:00:00Z'] newest 4.7 h old NIGHT SHORT-EMPTY
+  2026-11-30T10:48:40Z analysis run ['2026-11-30T06:00:00Z'] newest 1.8 h old
+  2026-11-30T14:39:33Z analysis run ['2026-11-30T10:00:00Z'] newest 1.7 h old
+  2026-11-30T18:13:06Z analysis run ['2026-11-30T13:00:00Z'] newest 2.2 h old
+  2026-11-30T22:13:09Z analysis run ['2026-11-30T17:00:00Z'] newest 2.2 h old
+  2026-12-01T08:38:36Z analysis run ['2026-12-01T04:00:00Z'] newest 1.6 h old
+  2026-12-01T11:47:48Z analysis run ['2026-12-01T07:00:00Z'] newest 1.8 h old
+  2026-12-01T14:24:37Z analysis run ['2026-12-01T09:00:00Z'] newest 2.4 h old SHORT-EMPTY
+  2026-12-01T18:13:04Z analysis run ['2026-12-01T13:00:00Z'] newest 2.2 h old
+  2026-12-01T22:13:03Z analysis run ['2026-12-01T17:00:00Z'] newest 2.2 h old
+  2026-12-02T14:13:11Z analysis run ['2026-12-02T09:00:00Z'] newest 2.2 h old
+  2026-12-02T18:13:06Z analysis run ['2026-12-02T13:00:00Z'] newest 2.2 h old
+  2026-12-02T22:13:06Z analysis run ['2026-12-02T17:00:00Z'] newest 2.2 h old
+  2026-12-03T02:13:05Z analysis run ['2026-12-02T20:00:00Z'] newest 3.2 h old NIGHT
+  2026-12-03T06:13:06Z analysis run ['2026-12-02T20:00:00Z'] newest 7.2 h old NIGHT SHORT-EMPTY
+  2026-12-03T10:13:04Z analysis run ['2026-12-03T05:00:00Z'] newest 2.2 h old
+  night samples 8 with 20:00 analysis run 8 outside night with 20:00 run 0
+  03-07 samples 4 ['2026-11-28T06:23:34Z', '2026-11-29T06:13:13Z', '2026-11-30T03:40:52Z', '2026-12-03T06:13:06Z'] short empty 4
+  03-07 analysis ages [7.4, 7.2, 4.7, 7.2]
+  03-07 anything ahead of now?  [('2026-11-28T06:23:34Z', []), ('2026-11-29T06:13:13Z', []), ('2026-11-30T03:40:52Z', []), ('2026-12-03T06:13:06Z', [])]
+  short empty samples ['2026-11-28T02:25:22Z', '2026-11-28T06:23:34Z', '2026-11-29T06:13:13Z', '2026-11-30T03:40:52Z', '2026-12-01T14:24:37Z', '2026-12-03T06:13:06Z']
+  ages of analysis all: min 1.3 max 7.4
+
+== Control reach agreement
+  both answered 33 same set of series with data 32
+   differ 2026-11-29T06:13:13Z ['shortRange']
+  same on the three longer series only 33
+
+== Gaps between consecutive samples (any)
+  16.00 h 2026-12-01T22:13:03Z -> 2026-12-02T14:13:11Z
+  6.97 h 2026-11-27T02:13:35Z -> 2026-11-27T09:11:40Z
+  6.10 h 2026-12-01T02:32:39Z -> 2026-12-01T08:38:36Z
+  5.42 h 2026-11-29T22:15:22Z -> 2026-11-30T03:40:52Z
+  4.55 h 2026-11-27T14:13:03Z -> 2026-11-27T18:45:46Z
+  within 1h of previous 2
+  first stamps 2026-11-26T21:38:43Z
+  first stamps 2026-11-26T21:39:13Z
+  first stamps 2026-11-26T22:13:05Z
+  first stamps 2026-11-27T02:13:35Z
+  answered-only gap 16.00 h 2026-12-01T22:13:03Z -> 2026-12-02T14:13:11Z
+  answered-only gap 11.99 h 2026-11-27T02:13:35Z -> 2026-11-27T14:13:03Z
+  answered-only gap 10.42 h 2026-11-30T22:13:09Z -> 2026-12-01T08:38:36Z
+  answered samples in hours 03-09 (3<=h<=9): 5  03-08 (h<9): 5
+  hours of all stamps Counter({22: 7, 14: 7, 18: 6, 2: 5, 6: 4, 10: 4, 21: 2, 9: 1, 12: 1, 3: 1, 8: 1, 11: 1})
+  first evening 26 Nov samples [('2026-11-26T21:38:43Z', ['2026-11-26T12:00:00Z']), ('2026-11-26T21:39:13Z', ['2026-11-26T12:00:00Z']), ('2026-11-26T22:13:05Z', ['2026-11-26T12:00:00Z'])]
+
+== sample_presence.csv lines 80
+  missing lines 0 extra 0 mismatches 0

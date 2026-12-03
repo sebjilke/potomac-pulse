@@ -2,6 +2,8 @@
 
 Started 2026-11-26 on the owner's word ("check the source"). Read-only. Nothing here feeds the app.
 
+**Closed 2026-12-03 on the owner's word. The closing summary is `SUMMARY.md`** (40 samples over 6.7 days: the longer series are served, but not reliably). The sampler is stopped. The text below is the state of the first two days and is left as written, apart from the dated corrections.
+
 ## Why
 
 The app's 48 h card reads the Weather Service's official forecast for Little Falls at the target hour plus the travel time from Great Falls. That forecast reaches 46 to 70 hours ahead, depending on its age. When it does not reach far enough, the app holds the last value. A source with a longer reach would close that gap. The Weather Service's own river model lists longer series for the same stretch of river. The question: are they served, and are they any use?
@@ -28,9 +30,11 @@ No longer source that could be used as it is. The natural candidate (10 days) is
 
 **Samples fail while the laptop is asleep.** The timer runs in the working session, and the machine sleeps with the lid closed. The samples of 2026-11-27 09:11 and 12:57 UTC both carry `request failed: The read operation timed out` for the two river-model requests (the machine fell asleep mid-request); only the official forecast was saved. Such lines say nothing about which series were served.
 
+**Correction, 2026-12-03 (found by the checker of the summary).** At 12:57 UTC only the request for our reach failed; the control reach answered. At 09:11 UTC both failed. Over the whole week 5 requests for our reach and 3 for the control reach failed (`summary_tables.md`).
+
 Two earlier observations were made by hand and are not in the CSV: 2026-11-25 16:40 UTC (our reach only) and 2026-11-26 21:36 UTC (eight reaches). Both are described above.
 
 ## Not established
 
-- At which hours the 10-day and the 30-day series are served. In the two full samples so far they alternated (see the correction above).
+- At which hours the 10-day and the 30-day series are served. In the two full samples so far they alternated (see the correction above). **2026-12-03:** `SUMMARY.md` has the count by hour of the sample; how long a series stays visible is still not established.
 - How good any of the model series is at Little Falls. One day is no basis for that.
