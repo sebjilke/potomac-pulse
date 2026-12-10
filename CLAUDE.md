@@ -121,9 +121,11 @@ LF; corrections naturally absorb ungauged tributary and withdrawal signal.
 Works differently from nowcast — uses NWS predictions for the *downstream* gauge (Little Falls) rather
 than pushing upstream readings forward. For each future hour: takes NWS LF forecast, offsets by
 GF-to-LF travel time (~6.5h baseline, flow-adjusted), applies additive bias correction (gap between
-current NWS LF forecast and actual observed LF), blends NWS EF forecast when available (same logistic
-weight as nowcast). Falls back to NWS PoR forecast if LF unavailable, or linear extrapolation if no
-NWS data at all.
+current NWS LF forecast and actual observed LF). The code also holds a branch that blends an NWS EF
+forecast (same logistic weight as nowcast), but that branch never runs: Edwards Ferry (`01644148`) is
+not in `NWS_LIDS`, so no EF forecast is ever requested and the blend's weight is zero today (corrected
+2026-12-10; TODO A3o, to be decided with the D26 comparison). Falls back to NWS PoR forecast if LF
+unavailable, or linear extrapolation if no NWS data at all.
 
 **Validation**: Stored as `gf_forecast_pending` → validated when water arrives at LF, i.e. at
 `targetTime + GF→LF travel`, NOT at `targetTime` (v37.16 — through v37.15 the validator omitted the
@@ -137,7 +139,8 @@ The only skill baseline is **persistence** (observed LF). The two NWS baselines 
 v37.16: on the model's own clock the bias-corrected one IS the model and the raw one is the model
 minus a batch constant, so the "vs NWS" delta could never be informative. Their counters are frozen
 as an audit trail. **The 48h forecast has no independent content beyond a time-shift of the
-bias-corrected NWS LF forecast + a sub-1% EF blend below ~6k cfs** — say so rather than implying skill.
+bias-corrected NWS LF forecast** (the EF blend in the code never runs, see above) — say so rather than
+implying skill.
 **Nothing in the forecast path feeds the estimate, the EMA bins, or the correction.**
 
 ### Key files
