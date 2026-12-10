@@ -1,0 +1,18 @@
+HTTP/2 200 
+accept-ranges: bytes
+age: 0
+cache-control: public,max-age=0,must-revalidate
+cache-status: "Netlify Edge"; fwd=miss; fwd-status=200; stored
+content-security-policy: default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.waterdata.usgs.gov https://api.water.noaa.gov https://*.supabase.co https://potomacpulse.goatcounter.com https://*.ingest.sentry.io; frame-ancestors 'none'
+content-type: text/html; charset=UTF-8
+date: Thu, 10 Dec 2026 18:31:24 GMT
+etag: "c1c051b6d15ae24da71cec0e4ed1f1da-ssl"
+referrer-policy: strict-origin-when-cross-origin
+server: Netlify
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+vary: Accept-Encoding
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-nf-request-id: 01M9GKJW42ECQXF38CDRV36YDN
+content-length: 67047
+

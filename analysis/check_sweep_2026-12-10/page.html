@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Potomac Pulse: Great Falls and Potomac River flow for paddlers</title>
+    <meta name="description" content="Live Potomac River flow for paddlers: a Great Falls estimate from upstream USGS gauges, a 48 hour outlook, travel times and local creek levels.">
+    <meta name="app-version" content="v39.16">
+    <link rel="canonical" href="https://potomac-pulse.netlify.app/">
+    <!-- Google Search Console ownership tag (added 2026-11-11). Removing it unverifies the site in Search Console. -->
+    <meta name="google-site-verification" content="Io_lxJQ0_NmfkeJuOs3wMeW74CU_n4asPymhq4uTkKE" />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://potomac-pulse.netlify.app/">
+    <meta property="og:title" content="Potomac Pulse: Great Falls and Potomac River flow for paddlers">
+    <meta property="og:description" content="Live Potomac River flow for paddlers: a Great Falls estimate from upstream USGS gauges, a 48 hour outlook, travel times and local creek levels.">
+    <meta property="og:image" content="https://potomac-pulse.netlify.app/gs-logo.png">
+    <meta name="twitter:card" content="summary">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <!-- theme-color must be a raw hex (no var()) — should match --bg-base -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="app-icon.svg">
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌊</text></svg>">
+
+    <!-- GoatCounter Analytics -->
+    <script data-goatcounter="https://potomacpulse.goatcounter.com/count" async src="https://gc.zgo.at/count.js" integrity="sha384-ibA+WLRCY3W4rrf/Qi6Z02iu3FWDJOW41oKXAKzGUka17bnDTswba03X3emshpZS" crossorigin="anonymous"></script>
+
+    <!-- CSS loaded via Vite in src/main.js (app styles) -->
+  <script type="module" crossorigin src="/assets/index-xX9q0pzz.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index--Q-NDWC8.css">
+</head>
+<body>
+    <!-- Skip link for keyboard accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <div id="app">
+        <!-- v37.10 (#19): offline indicator — driven by navigator.onLine (see src/ui/offline-banner.js).
+             Distinct from #error-banner (which fires on fetch failure); the SW serves cached data so an
+             offline fetch can succeed, leaving this as the only honest "you're offline" signal. -->
+        <div id="offlineBar" hidden role="status" style="position:sticky;top:0;z-index:1100;background:#b45309;color:#fff;text-align:center;padding:6px 10px;font-size:0.85rem;">📡 Offline — showing last-known data</div>
+        <header role="banner">
+            <h1>🌊 Potomac Pulse <button id="about-btn" style="font-size:0.7rem;cursor:pointer;opacity:0.7;vertical-align:middle;background:none;border:none;color:inherit;padding:4px;min-width:44px;min-height:44px;" title="About this app" aria-label="About this app">ⓘ</button></h1>
+            <div id="about-tooltip" role="tooltip" style="display:none;position:absolute;top:45px;left:60px;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:8px;padding:14px 18px;max-width:360px;font-size:0.8rem;color:var(--text-body);line-height:1.6;z-index:1000;box-shadow:0 4px 12px rgba(0,0,0,0.3);">
+                <div style="margin-bottom:10px;color:var(--text-primary);">This app tracks water moving through the Potomac basin — every gauge, with travel times to Little Falls. And since Great Falls has no gauge, it estimates that too.</div>
+                <div style="color:var(--text-tertiary);">Built by Gordon Shumway.</div>
+            </div>
+            <div class="hdr-right">
+                <span class="dot loading" id="dot" role="status" aria-label="Data status" title="Loading..."></span>
+                <span id="lastUpdate" class="last-update" aria-live="polite"></span>
+                <button class="btn" id="refreshBtn" aria-label="Refresh data">↻</button>
+            </div>
+        </header>
+        <!-- Network error banner -->
+        <div id="error-banner" role="alert" aria-live="assertive" style="display:none;background:rgba(239,68,68,0.15);border-bottom:1px solid var(--accent-red);padding:10px 16px;align-items:center;gap:10px;color:var(--accent-red-lighter);font-size:0.8rem;">
+            <span aria-hidden="true">⚠️</span>
+            <span id="error-banner-text" style="flex:1;">Unable to fetch data. Showing cached data.</span>
+            <button id="dismissErrorBtn" aria-label="Dismiss error" style="background:none;border:none;color:var(--accent-red-lighter);cursor:pointer;font-size:1rem;padding:4px 8px;min-width:44px;min-height:44px;">✕</button>
+        </div>
+        <main id="main-content" role="main">
+            <div id="sidebar" role="complementary" aria-label="Gauge data sidebar">
+                <div class="target" role="region" aria-label="Little Falls gauge, below Great Falls">
+                    <div class="target-icon" aria-hidden="true">🎯</div>
+                    <div class="target-info">
+                        <div class="target-name">Little Falls</div>
+                    </div>
+                    <div class="target-vals" aria-live="polite" aria-atomic="true">
+                        <div>
+                            <div class="target-num q"><span id="lfQ" aria-label="Flow rate">--</span><span class="target-trend" id="lfTrend" aria-label="Trend"></span></div>
+                            <div class="target-unit" title="cubic feet per second">cfs</div>
+                        </div>
+                        <div>
+                            <div class="target-num h" id="lfH" aria-label="Stage height">--</div>
+                            <div class="target-unit" title="feet">ft</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flow-indicator">
+                    <span>Point of Rocks to Little Falls: <span class="mult" id="multVal" aria-label="travel time">--</span></span>
+                    <span>Great Falls to Little Falls: <span class="mult" id="gfLfTravelVal">--</span></span>
+                </div>
+                <div class="tabs" role="tablist" aria-label="Data views">
+                    <div class="tab active" id="greatfalls-tab" data-tab="greatfalls" role="tab" aria-selected="true" aria-controls="tab-greatfalls" tabindex="0">🌊 Great Falls</div>
+                    <div class="tab" id="creeks-tab" data-tab="creeks" role="tab" aria-selected="false" aria-controls="tab-creeks" tabindex="-1">🏞️ Creeks</div>
+                    <div class="tab" id="gauges-tab" data-tab="gauges" role="tab" aria-selected="false" aria-controls="tab-gauges" tabindex="-1">📊 All Gauges</div>
+                    <div class="tab" id="docs-tab" data-tab="docs" role="tab" aria-selected="false" aria-controls="tab-docs" tabindex="-1">📖 How It Works</div>
+                    <div class="tab" id="learnTab" data-tab="learn" role="tab" aria-selected="false" aria-controls="tab-learn" tabindex="-1">🔒 Learning</div>
+                </div>
+                <div id="tab-creeks" class="tab-content" role="tabpanel" aria-labelledby="creeks-tab" tabindex="0">
+                    <div id="creeks-status" style="padding:12px;text-align:center;"><div class="creeks-banner quiet">Loading creek data...</div></div>
+                    <div id="creeks-list" style="padding:0 8px;"></div>
+                    <div style="font-size:0.55rem;color:var(--text-creek-meta);padding:10px;text-align:center;border-top:1px solid var(--bg-surface);margin-top:8px;">
+                        ⚠ Thresholds are approximate — always scout unfamiliar runs.
+                    </div>
+                </div>
+                <div id="tab-gauges" class="tab-content" role="tabpanel" aria-labelledby="gauges-tab" tabindex="0">
+                    <div id="branches"></div>
+                </div>
+                <div id="tab-greatfalls" class="tab-content active" role="tabpanel" aria-labelledby="greatfalls-tab" tabindex="0">
+                    <div class="docs-panel" style="max-height:calc(100vh - 280px);overflow-y:auto;">
+                        <div style="text-align:center;padding:10px 0 15px;border-bottom:1px solid var(--border-default);margin-bottom:15px;">
+                            <div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:5px;">ESTIMATED CONDITIONS AT</div>
+                            <div style="font-size:1.1rem;color:var(--accent-blue);font-weight:600;">Great Falls</div>
+                        </div>
+
+                        <div id="gf-estimate-display" aria-live="polite" aria-atomic="true" style="text-align:center;padding:15px 0;background:rgba(0,0,0,0.2);border-radius:8px;margin-bottom:15px;">
+                            <div id="gf-estimate-label" style="font-size:0.6rem;color:var(--text-muted);margin-bottom:8px;">ESTIMATED NOW</div>
+                            <div style="display:flex;justify-content:center;gap:30px;">
+                                <div>
+                                    <div id="gf-cfs" style="font-size:1.8rem;font-weight:700;color:var(--accent-blue);">--</div>
+                                    <div style="font-size:0.55rem;color:var(--text-muted);">cfs</div>
+                                </div>
+                                <div>
+                                    <div id="gf-stage" style="font-size:1.8rem;font-weight:700;color:var(--accent-green);">--</div>
+                                    <div style="font-size:0.55rem;color:var(--text-muted);">ft</div>
+                                </div>
+                            </div>
+                            <!-- v39.14: its own line under both numbers, so the card's text-align:center centres it (owner's request). -->
+                            <div style="font-size:0.55rem;color:var(--text-muted);">on the Little Falls gauge scale</div>
+                            <div id="gf-trend" style="margin-top:10px;font-size:0.8rem;color:var(--text-muted);">--</div>
+                            <div id="gf-confidence" style="margin-top:5px;font-size:0.55rem;color:var(--accent-purple);">Confidence: --</div>
+                            <!-- v39.8: the one notice box (cap line, Edwards Ferry line, Little Falls line, closing sentence).
+                                 Pure logic in src/ui/estimate-notice.js. Hidden unless a line applies. Deliberately no role/aria-live:
+                                 the card is already a polite atomic live region, so a new notice is announced once, as part of the card. -->
+                            <div id="gf-notice" hidden style="margin-top:8px;padding:8px 10px;background:rgba(180,83,9,0.15);border:1px solid #b45309;border-radius:6px;font-size:0.6rem;line-height:1.5;text-align:left;color:var(--text-body);">
+                                <div id="gf-notice-cap" hidden><span id="gf-notice-cap-lead" style="color:#f59e0b;"></span> <span id="gf-notice-cap-text" style="color:var(--text-tertiary);"></span></div>
+                                <div id="gf-notice-ef" hidden><span id="gf-notice-ef-lead" style="color:#f59e0b;"></span> <span id="gf-notice-ef-text" style="color:var(--text-tertiary);"></span></div>
+                                <div id="gf-notice-lf" hidden><span id="gf-notice-lf-lead" style="color:#f59e0b;"></span> <span id="gf-notice-lf-text" style="color:var(--text-tertiary);"></span></div>
+                                <div id="gf-notice-closing" hidden style="font-weight:600;"></div>
+                            </div>
+                        </div>
+                        <!-- v39.7: shown only in the unavailable state (hidden by default; see #gfRetryBtn[hidden] in main.css).
+                             Outside the live region on purpose, so it is not announced on every update. -->
+                        <button class="btn" id="gfRetryBtn" hidden style="margin:0 auto 15px;width:fit-content;">Try again</button>
+
+                        <div id="gf-forecast-timeline" style="margin-bottom:15px;">
+                            <div style="font-size:0.7rem;color:var(--text-tertiary);margin-bottom:4px;text-align:center;">24H HISTORY + 48H FORECAST*</div>
+                            <div style="font-size:0.6rem;color:var(--accent-amber);margin-bottom:8px;text-align:center;">*Experimental — collecting data to validate accuracy</div>
+
+                            <!-- Interactive Graph -->
+                            <div id="gf-graph-container" style="position:relative;background:rgba(0,0,0,0.2);border-radius:8px;padding:10px 10px 5px;margin-bottom:10px;">
+                                <div id="gf-graph-tooltip" style="display:none;position:absolute;background:var(--bg-surface);border:1px solid var(--accent-green);border-radius:4px;padding:6px 10px;font-size:0.7rem;pointer-events:none;z-index:10;white-space:nowrap;">
+                                    <div id="gf-tooltip-time" style="color:var(--text-tertiary);font-size:0.6rem;"></div>
+                                    <div><span id="gf-tooltip-stage" style="color:var(--accent-green);font-weight:600;"></span> ft</div>
+                                    <div style="font-size:0.55rem;color:var(--accent-blue);"><span id="gf-tooltip-cfs"></span> cfs</div>
+                                </div>
+                                <svg id="gf-forecast-graph" width="100%" height="120" style="display:block;cursor:crosshair;"></svg>
+                            </div>
+
+                            <div id="gf-forecast-periods">
+                                <!-- Forecast periods will be populated by JS -->
+                            </div>
+                            <div id="gf-forecast-source" style="font-size:0.6rem;color:var(--text-muted);margin-top:6px;text-align:center;"></div>
+                            <div style="font-size:0.6rem;color:var(--text-muted);margin-top:2px;text-align:center;"><span style="color:var(--color-rising);">▲</span><span style="color:var(--color-falling);">▼</span> vs now • tap card or graph for details</div>
+                            <div id="forecast-accuracy" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border-default);text-align:center;">
+                                <!-- Forecast accuracy stats populated by JS -->
+                            </div>
+                        </div>
+
+                        <details style="margin-bottom:15px;">
+                            <summary style="font-size:0.7rem;color:var(--accent-blue);cursor:pointer;padding:8px 0;border-bottom:1px solid var(--border-default);margin-bottom:8px;list-style:none;">📥 Estimation Inputs ▸</summary>
+                            <div style="background:rgba(0,0,0,0.15);padding:10px;border-radius:6px;">
+                                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.6rem;border-bottom:1px solid var(--border-default);">
+                                    <span style="color:var(--text-tertiary);">Point of Rocks (83.5%)</span>
+                                    <span id="gf-input-por" style="color:var(--accent-blue);">-- cfs</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.6rem;border-bottom:1px solid var(--border-default);">
+                                    <span style="color:var(--text-tertiary);">+ Monocacy (7.1%)</span>
+                                    <span id="gf-input-monocacy" style="color:var(--accent-green);">+ -- cfs</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.6rem;border-bottom:1px solid var(--border-default);">
+                                    <span style="color:var(--text-tertiary);">+ Goose Creek (3.0%)</span>
+                                    <span id="gf-input-goose" style="color:var(--accent-green);">+ -- cfs</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.6rem;border-bottom:1px solid var(--border-default);">
+                                    <span style="color:var(--text-tertiary);">+ Broad Run (0.7%)</span>
+                                    <span id="gf-input-broadrun" style="color:var(--accent-green);">+ -- cfs</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.6rem;border-bottom:1px solid var(--border-default);">
+                                    <span style="color:var(--text-tertiary);">+ Seneca (0.9%)</span>
+                                    <span id="gf-input-seneca" style="color:var(--accent-green);">+ -- cfs</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.6rem;border-bottom:1px solid var(--border-default);">
+                                    <span style="color:var(--text-tertiary);">Travel time, Point of Rocks to Great Falls</span>
+                                    <span id="gf-input-travel" style="color:var(--accent-amber);">-- hrs</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.6rem;border-bottom:1px solid var(--border-default);">
+                                    <span style="color:var(--text-tertiary);">Travel time, Great Falls to Little Falls</span>
+                                    <span id="gf-input-travel-gf-lf" style="color:var(--accent-amber);">-- hrs</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.6rem;border-bottom:1px solid var(--border-default);">
+                                    <span style="color:var(--text-tertiary);">Flow band</span>
+                                    <span id="gf-input-flowbin" style="color:var(--text-tertiary);">--</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.6rem;border-bottom:1px solid var(--border-default);">
+                                    <span style="color:var(--text-tertiary);">Adjustment learned from past errors</span>
+                                    <span id="gf-input-correction" style="color:var(--accent-purple);">± -- cfs</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.6rem;border-bottom:1px solid var(--border-default);">
+                                    <span style="color:var(--text-tertiary);">90% CI</span>
+                                    <span id="gf-input-uncertainty" style="color:var(--accent-amber);">--</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.6rem;border-bottom:1px solid var(--border-default);">
+                                    <span style="color:var(--text-tertiary);">Display cap (120% of Little Falls)</span>
+                                    <span id="gf-input-ceiling" style="color:var(--text-tertiary);">--</span>
+                                </div>
+                                <div id="gf-ef-crosscheck" style="display:none;padding:4px 0;font-size:0.6rem;">
+                                    <div style="display:flex;justify-content:space-between;">
+                                        <span style="color:var(--accent-teal);">Edwards Ferry check</span>
+                                        <span id="gf-ef-estimate" style="color:var(--accent-teal);">--</span>
+                                    </div>
+                                    <div style="font-size:0.5rem;color:var(--text-muted);margin-top:2px;">Estimate from the Edwards Ferry gauge alone</div>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+                <div id="tab-docs" class="tab-content" role="tabpanel" aria-labelledby="docs-tab" tabindex="0">
+                    <div class="docs-panel" style="max-height:calc(100vh - 280px);overflow-y:auto;padding:4px 0;">
+
+                        <!-- HOOK -->
+                        <p style="font-size:0.8rem;color:var(--text-secondary);line-height:1.7;margin-bottom:16px;">
+                        There is no gauge at Great Falls. Potomac Pulse estimates what is happening there right now and what is coming, so you can plan your time on the water.
+                        </p>
+
+                        <!-- ═══════════════════════════════════════ -->
+                        <!-- SECTION 1: THE NOWCAST                 -->
+                        <!-- ═══════════════════════════════════════ -->
+                        <div style="border-left:3px solid var(--accent-blue);padding-left:12px;margin-bottom:20px;">
+                            <h3 style="font-size:0.85rem;color:var(--accent-blue);margin-bottom:4px;">1. The Nowcast</h3>
+                            <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:10px;">What is happening at Great Falls right now</div>
+                        </div>
+
+                        <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.7;margin-bottom:14px;">
+                        Water takes roughly a day to flow from Point of Rocks to Great Falls. To estimate conditions at Great Falls <i>right now</i>, we look at what Point of Rocks was reading roughly 5 to 50 hours ago (depending on how fast the river is moving — about 19 hours at typical flows, much longer in low water), then adjust for everything that happens along the way.
+                        </p>
+
+                        <!-- DIAGRAM -->
+                        <div style="background:var(--bg-base);padding:16px;border-radius:8px;margin:0 0 16px;">
+
+                            <!-- PoR box -->
+                            <div style="display:flex;justify-content:center;margin-bottom:6px;">
+                                <div style="background:var(--bg-surface);border:1px solid var(--accent-blue);border-radius:6px;padding:10px 16px;text-align:center;min-width:180px;">
+                                    <div style="font-size:0.75rem;color:var(--accent-blue);font-weight:600;">Point of Rocks</div>
+                                    <div style="font-size:0.6rem;color:var(--text-tertiary);">~34 mi upstream &middot; flow + level</div>
+                                </div>
+                            </div>
+
+                            <!-- Arrow + time label -->
+                            <div style="text-align:center;margin:2px 0;">
+                                <div style="font-size:1rem;color:var(--accent-blue);">&#8595;</div>
+                                <div style="font-size:0.55rem;color:var(--text-muted);">~5&ndash;50 hrs travel time</div>
+                            </div>
+
+                            <!-- Tributary inflows (converging) -->
+                            <div style="display:flex;justify-content:center;margin:6px 0;">
+                                <div style="background:var(--bg-surface);border:1px dashed var(--border-hover);border-radius:6px;padding:6px 14px;text-align:center;">
+                                    <div style="font-size:0.6rem;color:var(--text-tertiary);">+ tributary inflows along the way</div>
+                                    <div style="font-size:0.55rem;color:var(--text-muted);">Monocacy 7.1% &middot; Goose Creek 3.0% &middot; Broad Run 0.7% &middot; Seneca 0.9%</div>
+                                </div>
+                            </div>
+
+                            <!-- Arrow -->
+                            <div style="text-align:center;margin:2px 0;">
+                                <div style="font-size:1rem;color:var(--accent-teal);">&#8595;</div>
+                            </div>
+
+                            <!-- EF blend -->
+                            <div style="display:flex;justify-content:center;margin:4px 0;">
+                                <div style="background:var(--bg-surface);border:1px solid var(--accent-teal);border-radius:6px;padding:6px 14px;text-align:center;">
+                                    <div style="font-size:0.6rem;color:var(--accent-teal);font-weight:600;">Blended with Edwards Ferry</div>
+                                    <div style="font-size:0.55rem;color:var(--text-muted);">~16 mi upstream &middot; level only &middot; weight 0&ndash;40% by flow</div>
+                                </div>
+                            </div>
+
+                            <!-- Arrow -->
+                            <div style="text-align:center;margin:2px 0;">
+                                <div style="font-size:1rem;color:var(--accent-green);">&#8595;</div>
+                            </div>
+
+                            <!-- Great Falls estimate -->
+                            <div style="display:flex;justify-content:center;margin:4px 0;">
+                                <div style="background:var(--bg-surface);border:2px solid var(--accent-green);border-radius:6px;padding:10px 24px;text-align:center;">
+                                    <div style="font-size:0.8rem;color:var(--accent-green);font-weight:700;">GREAT FALLS</div>
+                                    <div style="font-size:0.6rem;color:var(--text-tertiary);">Estimated CFS &amp; stage</div>
+                                </div>
+                            </div>
+
+                            <!-- Arrow + validation -->
+                            <div style="text-align:center;margin:2px 0;">
+                                <div style="font-size:1rem;color:var(--accent-amber);">&#8595;</div>
+                                <div style="font-size:0.55rem;color:var(--accent-amber);">~6 hrs later</div>
+                            </div>
+
+                            <!-- Little Falls -->
+                            <div style="display:flex;justify-content:center;">
+                                <div style="background:var(--bg-surface);border:1px solid var(--accent-amber);border-radius:6px;padding:8px 16px;text-align:center;">
+                                    <div style="font-size:0.7rem;color:var(--accent-amber);font-weight:600;">Little Falls</div>
+                                    <div style="font-size:0.55rem;color:var(--text-muted);">Checks the prediction</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Three sub-beats -->
+                        <div style="font-size:0.7rem;color:var(--text-tertiary);line-height:1.6;">
+
+                            <!-- (a) Time-shifting -->
+                            <div style="margin-bottom:10px;padding:8px 10px;background:var(--bg-base);border-radius:6px;">
+                                <div style="font-size:0.65rem;color:var(--accent-blue);font-weight:600;margin-bottom:3px;">Time-shifting</div>
+                                The primary input is the Point of Rocks gauge, ~34 river miles upstream. Travel time depends on flow: roughly 5 hours at very high water and about 19 hours at typical flows, lengthening to ~50 hours in low water. We look back by that amount to find the reading that corresponds to Great Falls right now. If the river is currently rising or falling at Point of Rocks, the estimate adjusts for how much of that change has reached Great Falls.
+                            </div>
+
+                            <!-- (b) Tributaries + blending -->
+                            <div style="margin-bottom:10px;padding:8px 10px;background:var(--bg-base);border-radius:6px;">
+                                <div style="font-size:0.65rem;color:var(--accent-teal);font-weight:600;margin-bottom:3px;">Tributaries and blending</div>
+                                Four tributaries enter the Potomac between Point of Rocks and Great Falls. Their current flows are added to the time-shifted estimate. The result is then blended with an independent estimate from the Edwards Ferry gauge, ~16 river miles above the falls. Edwards Ferry measures water level only, so a calibrated power-law model converts its stage reading to flow. At low flows the blend gives Edwards Ferry almost no weight; at high flows it contributes up to 40%.
+                            </div>
+
+                            <!-- (c) Learning -->
+                            <div style="margin-bottom:10px;padding:8px 10px;background:var(--bg-base);border-radius:6px;">
+                                <div style="font-size:0.65rem;color:var(--accent-amber);font-weight:600;margin-bottom:3px;">Self-correcting</div>
+                                The server checks one earlier prediction at a time against what Little Falls actually recorded when that water arrived. A new prediction is stored only after the previous one has been checked, so most hourly predictions are never scored. The error is stored by flow level and flow direction (rising, falling, or steady), and a correction factor is updated so the next prediction in similar conditions is closer. The model learns from most checks, even when no one is looking at the site, but it can lag a fast-changing river. The estimate is also capped at 120% of the latest Little Falls reading, which can be over an hour old. Rain that falls between Point of Rocks and Great Falls can push the real flow above the capped number. When the cap holds, the Great Falls card says so and shows the model's own value. Comparisons where the gauge reading itself looks suspect (for example ice or an inconsistent stage reading) are quarantined: they don't update the correction factors or the accuracy average, but they still appear on the accuracy chart as hollow rings, so unusual events stay visible. An error far outside the model's normal range &mdash; typical during sudden local storms &mdash; is no longer quarantined (v39.0): it is learned through a clamp that limits how far one such miss can move the correction, and it counts in the accuracy average.
+                            </div>
+                        </div>
+
+                        <!-- Reading your screen: compact reference -->
+                        <div style="font-size:0.65rem;margin:6px 0 16px;padding:8px 10px;background:rgba(0,0,0,0.15);border-radius:6px;">
+                            <div style="color:var(--text-muted);font-weight:600;margin-bottom:4px;font-size:0.6rem;">READING YOUR SCREEN</div>
+                            <div style="color:var(--text-tertiary);margin-bottom:3px;"><b style="color:var(--accent-blue);">CFS</b> &mdash; cubic feet per second (volume of water flowing)</div>
+                            <div style="color:var(--text-tertiary);margin-bottom:3px;"><b style="color:var(--accent-green);">Stage</b> &mdash; water height in feet on the Little Falls gauge scale</div>
+                            <div style="color:var(--text-tertiary);margin-bottom:5px;"><b style="color:var(--accent-amber);">Confidence</b> &mdash; <span style="color:var(--accent-green);">High</span> / <span style="color:var(--accent-amber);">Medium</span> / <span style="color:var(--accent-red);">Low</span> is the label shown with the estimate. It mostly reflects how complete the inputs are (tributary gauges reporting, upstream timing, Edwards Ferry agreeing). It also drops when the latest check against Little Falls was far off. It is not a measured error rate. In one event, the October 2026 flood, the typical (median) miss was about 9% at every level, and a few High readings were off by more than 25%.</div>
+                        </div>
+
+                        <!-- ═══════════════════════════════════════ -->
+                        <!-- SECTION 2: THE FORECAST                -->
+                        <!-- ═══════════════════════════════════════ -->
+                        <div style="border-left:3px solid var(--accent-purple);padding-left:12px;margin-bottom:12px;">
+                            <h3 style="font-size:0.85rem;color:var(--accent-purple);margin-bottom:4px;">2. The 48-Hour Forecast</h3>
+                            <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:6px;">What is coming to Great Falls</div>
+                        </div>
+
+                        <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.7;margin-bottom:10px;">
+                        The forecast uses a different method from the nowcast. The National Weather Service predicts what will arrive at Little Falls, the downstream gauge. Since water passes Great Falls before it reaches Little Falls, we shift the NWS prediction earlier in time by the travel time between the two gauges (roughly 6 hours at typical flows, but under 2 hours in a flood and up to 17 hours in very low water). If NWS says Little Falls will rise at 6 PM, Great Falls should rise around noon.
+                        </p>
+
+                        <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.7;margin-bottom:10px;">
+                        <b>Be honest about what this is.</b> Because the forecast is a time-shift of the NWS Little Falls prediction, it is not an independent forecast — it is the NWS forecast re-expressed for Great Falls, nudged by the gap between what NWS currently predicts for Little Falls and what Little Falls actually reads. So we no longer show a "vs NWS" score: on the same clock, that comparison is the forecast against itself. We compare it instead against <i>persistence</i> — simply assuming the river holds its current flow. Beating persistence is the real test of whether the forecast is telling you anything.
+                        </p>
+
+                        <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.7;margin-bottom:10px;">
+                        Each forecast is scored when the water it describes actually reaches Little Falls — one travel time after the hour it was predicting for. Before v37.16 we scored it at the predicted hour itself, which compared the forecast against the river before that water had arrived. Errors under steady flow were small, but the mistake bit hardest on rising and falling rivers, which is exactly when a forecast matters.
+                        </p>
+
+                        <p style="font-size:0.7rem;color:var(--text-tertiary);line-height:1.6;margin-bottom:10px;">
+                        NWS forecasts can drift from actual gauge readings, so we apply an additive bias correction: the difference between what NWS currently predicts for Little Falls and what the gauge currently reads. This offset is recalculated every 15 minutes and automatically shrinks as NWS updates its models.
+                        </p>
+
+                        <div style="font-size:0.65rem;margin:8px 0 16px;padding:8px 10px;background:var(--bg-base);border-radius:6px;">
+                            <div style="color:var(--text-muted);font-weight:600;margin-bottom:4px;font-size:0.6rem;">FORECAST RELIABILITY</div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <div style="flex:1;min-width:70px;text-align:center;padding:4px 0;">
+                                    <div style="color:var(--accent-green);font-weight:600;">6 hr</div>
+                                    <div style="color:var(--text-tertiary);">Good</div>
+                                </div>
+                                <div style="flex:1;min-width:70px;text-align:center;padding:4px 0;">
+                                    <div style="color:var(--accent-amber);font-weight:600;">12 hr</div>
+                                    <div style="color:var(--text-tertiary);">Fair</div>
+                                </div>
+                                <div style="flex:1;min-width:70px;text-align:center;padding:4px 0;">
+                                    <div style="color:var(--accent-orange);font-weight:600;">24 hr</div>
+                                    <div style="color:var(--text-tertiary);">Rough</div>
+                                </div>
+                                <div style="flex:1;min-width:70px;text-align:center;padding:4px 0;">
+                                    <div style="color:var(--accent-red);font-weight:600;">48 hr</div>
+                                    <div style="color:var(--text-tertiary);">Directional</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ═══════════════════════════════════════ -->
+                        <!-- SAFETY CALLOUT                         -->
+                        <!-- ═══════════════════════════════════════ -->
+                        <div style="border-left:3px solid var(--accent-loading);background:rgba(245,158,11,0.08);padding:10px 12px;border-radius:4px;margin:0 0 16px;">
+                            <div style="font-size:0.75rem;color:var(--accent-loading);font-weight:600;margin-bottom:4px;">
+                                This is an estimate, not a measurement
+                            </div>
+                            <div style="font-size:0.7rem;color:var(--text-tertiary);line-height:1.6;">
+                                Do not use it for life-safety decisions. Localized storms between gauges will not show until that water arrives, and fast-rising floods may arrive sooner than predicted. Always check NWS warnings independently.
+                            </div>
+                        </div>
+
+                        <!-- ═══════════════════════════════════════ -->
+                        <!-- FOOTER: TRAVEL TIMES, DATA, APPENDIX   -->
+                        <!-- ═══════════════════════════════════════ -->
+
+                        <!-- Travel times -->
+                        <details style="margin-bottom:12px;">
+                            <summary style="font-size:0.7rem;color:var(--text-secondary);cursor:pointer;padding:4px 0;">Travel times by flow level</summary>
+                            <table style="font-size:0.65rem;margin:8px 0;width:100%;">
+                                <tr><th style="text-align:left;">Flow</th><th>Speed</th><th>PoR &rarr; Little Falls</th></tr>
+                                <tr><td>Very low (~1.2k cfs)</td><td>~0.7 mph</td><td>~60 hrs</td></tr>
+                                <tr><td>Low (~2k cfs)</td><td>~0.9 mph</td><td>~45 hrs</td></tr>
+                                <tr style="background:var(--bg-highlight);"><td><b>Typical (~5k cfs)</b></td><td><b>~1.6 mph</b></td><td><b>~26 hrs</b></td></tr>
+                                <tr><td>High (~15k cfs)</td><td>~3 mph</td><td>~14 hrs</td></tr>
+                                <tr><td>Flood (~50k+ cfs)</td><td>~6 mph</td><td>~7 hrs</td></tr>
+                            </table>
+                            <div style="font-size:0.55rem;color:var(--text-muted);line-height:1.4;">
+                            Based on USGS Circular 438 (Searcy, 1961), updated with modern 15-minute gauge data.
+                            </div>
+                        </details>
+
+                        <!-- Data sources -->
+                        <div style="font-size:0.65rem;color:var(--text-muted);line-height:1.6;margin-bottom:14px;">
+                            <b>Data:</b> USGS Water Services (15-min updates) &middot; NWS river forecasts &middot; USGS water temperature at Point of Rocks
+                        </div>
+
+                        <!-- Technical appendix download -->
+                        <div style="padding:12px;background:var(--bg-base);border-radius:6px;text-align:center;">
+                            <p style="font-size:0.7rem;color:var(--text-muted);margin-bottom:8px;">Full methodology, equations, validation data, and references</p>
+                            <button id="techAppendixBtn" style="background:var(--btn-primary);color:white;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;font-size:0.7rem;">
+                                Download Technical Appendix
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="tab-learn" class="tab-content" role="tabpanel" aria-labelledby="learnTab" tabindex="0">
+                    <div id="learnLocked" class="learn-panel" style="text-align:center;padding:40px 20px;">
+                        <h3 style="color:var(--accent-purple);font-size:0.9rem;margin-bottom:15px;">🔒 Protected Section</h3>
+                        <p style="font-size:0.65rem;color:var(--text-tertiary);margin-bottom:20px;">
+                            The adaptive learning system is restricted to the model administrator.<br>
+                            Enter PIN to access learning data and corrections.
+                        </p>
+                        <input type="password" id="learnPIN" placeholder="Enter PIN" maxlength="6"
+                               style="background:var(--bg-surface);border:1px solid var(--border-default);color:white;padding:10px;border-radius:4px;width:120px;text-align:center;font-size:1rem;letter-spacing:4px;">
+                        <br><br>
+                        <button id="learnUnlockBtn" style="background:var(--btn-purple);color:white;border:none;padding:8px 20px;border-radius:4px;cursor:pointer;font-size:0.7rem;">
+                            Unlock
+                        </button>
+                        <p id="pinError" style="color:var(--accent-red);font-size:0.6rem;margin-top:10px;display:none;">Incorrect PIN</p>
+                    </div>
+                    <div id="learnUnlocked" class="learn-panel" style="display:none;">
+                        <!-- ADMIN DASHBOARD -->
+                        <div style="background:var(--bg-base);border-radius:8px;padding:12px;margin-bottom:15px;border:1px solid var(--border-default);">
+                            <div style="font-size:0.65rem;color:var(--text-muted);margin-bottom:10px;text-align:center;">ADMIN DASHBOARD</div>
+
+                            <!-- Row 1: Current Conditions -->
+                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
+                                <div style="background:var(--bg-surface);padding:8px;border-radius:6px;text-align:center;">
+                                    <div style="font-size:0.5rem;color:var(--text-muted);">LF ACTUAL</div>
+                                    <div id="dash-lf-cfs" style="font-size:0.85rem;color:var(--accent-amber);font-weight:600;">--</div>
+                                    <div id="dash-lf-stage" style="font-size:0.55rem;color:var(--text-tertiary);">-- ft</div>
+                                </div>
+                                <div style="background:var(--bg-surface);padding:8px;border-radius:6px;text-align:center;">
+                                    <div style="font-size:0.5rem;color:var(--text-muted);">GF ESTIMATE</div>
+                                    <div id="dash-gf-cfs" style="font-size:0.85rem;color:var(--accent-green);font-weight:600;">--</div>
+                                    <div id="dash-gf-stage" style="font-size:0.55rem;color:var(--text-tertiary);">-- ft</div>
+                                </div>
+                                <div style="background:var(--bg-surface);padding:8px;border-radius:6px;text-align:center;">
+                                    <div style="font-size:0.5rem;color:var(--text-muted);">PoR NOW</div>
+                                    <div id="dash-por-cfs" style="font-size:0.85rem;color:var(--accent-blue);font-weight:600;">--</div>
+                                    <div id="dash-por-status" style="font-size:0.5rem;color:var(--text-tertiary);">--</div>
+                                </div>
+                            </div>
+
+                            <!-- Row 2: Key Upstream -->
+                            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;">
+                                <div style="background:var(--bg-surface);padding:6px;border-radius:4px;text-align:center;">
+                                    <div style="font-size:0.45rem;color:var(--text-muted);">EF Stage</div>
+                                    <div id="dash-ef-stage" style="font-size:0.7rem;color:var(--accent-teal);">--</div>
+                                </div>
+                                <div style="background:var(--bg-surface);padding:6px;border-radius:4px;text-align:center;">
+                                    <div style="font-size:0.45rem;color:var(--text-muted);">Monocacy</div>
+                                    <div id="dash-mono-cfs" style="font-size:0.7rem;color:var(--text-tertiary);">--</div>
+                                </div>
+                                <div style="background:var(--bg-surface);padding:6px;border-radius:4px;text-align:center;">
+                                    <div style="font-size:0.45rem;color:var(--text-muted);">Goose Ck</div>
+                                    <div id="dash-goose-cfs" style="font-size:0.7rem;color:var(--text-tertiary);">--</div>
+                                </div>
+                                <div style="background:var(--bg-surface);padding:6px;border-radius:4px;text-align:center;">
+                                    <div style="font-size:0.45rem;color:var(--text-muted);">Travel</div>
+                                    <div id="dash-travel" style="font-size:0.7rem;color:var(--text-tertiary);">--</div>
+                                </div>
+                            </div>
+
+                            <!-- Row 3: Model Health -->
+                            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;">
+                                <div style="background:var(--bg-surface);padding:6px;border-radius:4px;text-align:center;">
+                                    <div style="font-size:0.45rem;color:var(--text-muted);">GF Validations</div>
+                                    <div id="dash-gf-validations" style="font-size:0.7rem;color:var(--accent-purple);">--</div>
+                                </div>
+                                <div style="background:var(--bg-surface);padding:6px;border-radius:4px;text-align:center;">
+                                    <div style="font-size:0.45rem;color:var(--text-muted);" title="Mean error from delayed LF validation — noisy due to 2-4h timing lag and flow state changes during transit. Feeds EMA corrections.">Validation Err*</div>
+                                    <div id="dash-gf-error" style="font-size:0.7rem;color:var(--text-tertiary);">--</div>
+                                </div>
+                                <div style="background:var(--bg-surface);padding:6px;border-radius:4px;text-align:center;">
+                                    <div style="font-size:0.45rem;color:var(--text-muted);">Flagged</div>
+                                    <div id="dash-flagged" style="font-size:0.7rem;color:var(--accent-red-light);">--</div>
+                                </div>
+                                <div style="background:var(--bg-surface);padding:6px;border-radius:4px;text-align:center;">
+                                    <div style="font-size:0.45rem;color:var(--text-muted);">Sched Runs</div>
+                                    <div id="dash-runs" style="font-size:0.7rem;color:var(--text-tertiary);">--</div>
+                                </div>
+                            </div>
+
+                            <div style="font-size:0.4rem;color:var(--text-faint);margin-bottom:6px;">*Validation error is approximate — compares GF predictions from ~7h ago against LF readings taken 2-4h late. Feeds EMA corrections but overstates true model error. See forecast accuracy for clean metrics.</div>
+
+                            <!-- Row 4: Ice Status -->
+                            <div id="dash-ice-row" style="background:var(--bg-highlight);padding:8px;border-radius:6px;display:none;">
+                                <div style="font-size:0.55rem;color:var(--accent-blue);font-weight:600;">❄️ ICE-AFFECTED GAUGES</div>
+                                <div id="dash-ice-list" style="font-size:0.5rem;color:var(--text-tertiary);margin-top:4px;">--</div>
+                            </div>
+
+                            <!-- Row 5: Last Update -->
+                            <div style="text-align:center;margin-top:8px;">
+                                <span style="font-size:0.45rem;color:var(--text-muted);">Last fetch: </span>
+                                <span id="dash-last-fetch" style="font-size:0.45rem;color:var(--text-tertiary);">--</span>
+                            </div>
+                        </div>
+
+                        <h3 style="color:var(--accent-purple);font-size:0.8rem;margin-bottom:10px;">🔄 Validation Status</h3>
+                        <div class="learn-stat">
+                            <span class="label">Next Validation</span>
+                            <span class="value" id="learn-val-countdown" style="color:var(--accent-amber);">--</span>
+                        </div>
+                        <div class="learn-stat">
+                            <span class="label">Last Validation</span>
+                            <span class="value" id="learn-val-last" style="font-size:0.55rem;">No validations yet</span>
+                        </div>
+
+                        <h3 style="color:var(--accent-purple);font-size:0.75rem;margin:15px 0 8px;">Scheduled Function Health</h3>
+                        <div class="learn-stat">
+                            <span class="label">Last Run</span>
+                            <span class="value" id="healthLastRun">--</span>
+                        </div>
+                        <div class="learn-stat">
+                            <span class="label">Consecutive Runs</span>
+                            <span class="value" id="healthConsecutive">--</span>
+                        </div>
+                        <div class="learn-stat">
+                            <span class="label">Missed Runs (total)</span>
+                            <span class="value" id="healthMissed">--</span>
+                        </div>
+                        <div class="learn-stat">
+                            <span class="label">Pending Predictions</span>
+                            <span class="value" id="healthPending">--</span>
+                        </div>
+                        <p id="healthExplain" style="font-size:0.5rem;color:var(--text-muted);margin-top:5px;"></p>
+
+                        <h3 style="color:var(--accent-purple);font-size:0.75rem;margin:15px 0 8px;">🔧 System Diagnostics</h3>
+                        <div class="learn-stat">
+                            <span class="label" title="GF predictions the cron has created vs validations completed.">Throughput</span>
+                            <span class="value" id="dash-throughput" style="font-size:0.55rem;">--</span>
+                        </div>
+                        <div class="learn-stat">
+                            <span class="label" title="Mean absolute stage error (ft) from delayed LF validation. Matters for paddler difficulty class. From v37.19 this is the CLEAN series: it excludes hard-flagged (physically implausible) observations, which the correction bins already excluded but the old average did not. The pre-v37.19 value is shown after the dot, frozen as an audit trail: it is a cumulative sum rather than an EMA, so the contamination never washes out in place. It IS reconstructable from the append-only validation_failure rows (repaired: 0.0815 ft vs 0.0837), but backfilling production metadata is a deliberate operator action and has not been done.">Stage Error</span>
+                            <span class="value" id="dash-stage-err" style="font-size:0.55rem;">--</span>
+                        </div>
+                        <div class="learn-stat">
+                            <span class="label" title="Correction-bin write health. ok/fail count bin WRITES (one validation writes a CFS bin and a stage bin, so both can move for one validation). read-skip counts validations dropped from learning AND accuracy because the bin could not be read — without the bin the observation could be neither screened nor clamped, so it was refused rather than guessed at. sum(bin counts) == ok is an exact identity.">Bin Writes</span>
+                            <span class="value" id="dash-binwrite" style="font-size:0.55rem;">--</span>
+                        </div>
+                        <p id="dash-binwrite-err" style="font-size:0.5rem;color:var(--accent-red-light);margin:2px 0 0;"></p>
+                        <div class="learn-stat">
+                            <span class="label" title="Stage-bin coverage gaps. LEFT = validations with no usable predicted/actual gauge-height pair (derived as totalValidations - stageValidations; covers history but resets with the metadata). RIGHT = the non-hard-flagged subset that therefore learned the CFS bin without a stage counterpart (counter added v37.17, starts at 0). The GF estimate never reads stage bins, so this is diagnostics only.">Stage Skips</span>
+                            <span class="value" id="dash-stage-skips" style="font-size:0.55rem;">--</span>
+                        </div>
+                        <div class="learn-stat">
+                            <span class="label" title="When the most recent validation was hard-flagged as a suspect gauge reading (ice or stage-discharge inconsistency), and why. Since v39.0 a large model miss (statistical outlier) is learned through a clamp and counted in accuracy instead, so it does not appear here.">Last Flag</span>
+                            <span class="value" id="dash-lastflag" style="font-size:0.55rem;">--</span>
+                        </div>
+                        <p id="dash-lastflag-reason" style="font-size:0.5rem;color:var(--text-muted);margin:2px 0 0;"></p>
+                        <div class="learn-stat">
+                            <span class="label" title="Edwards Ferry stage→CFS regression goodness-of-fit (R²). Higher = more trustworthy EF input to the ensemble.">EF Fit</span>
+                            <span class="value" id="dash-ef-r2" style="font-size:0.55rem;">--</span>
+                        </div>
+
+                        <h3 style="color:var(--accent-purple);font-size:0.75rem;margin:15px 0 8px;">🧾 Recent Admin Actions</h3>
+                        <div id="auditLog" style="font-size:0.5rem;color:var(--text-tertiary);margin-bottom:10px;">
+                            <p style="color:var(--text-muted);margin:0;">Loading...</p>
+                        </div>
+
+                        <h3 style="color:var(--accent-purple);font-size:0.75rem;margin:15px 0 8px;">GF Flow-Bin Corrections (System 2)</h3>
+                        <div id="gfBinStats" style="font-size:0.55rem;color:var(--text-tertiary);margin-bottom:10px;">
+                            <p>Loading bin statistics...</p>
+                        </div>
+
+                        <div style="margin-top:15px;padding-top:10px;border-top:1px solid var(--border-default);">
+                            <button class="learn-btn" id="resetGFLearningBtn" style="background:var(--btn-danger);">🗑️ Reset GF Learning (System 2)</button>
+                            <p style="font-size:0.45rem;color:var(--text-muted);margin-top:5px;">Clears flow-bin corrections.</p>
+                        </div>
+
+                        <!-- PREDICTION ACCURACY CHART -->
+                        <div style="margin-top:20px;padding-top:15px;border-top:2px solid var(--accent-green);">
+                            <h3 style="color:var(--accent-green);font-size:0.8rem;margin-bottom:4px;">Prediction Accuracy (7d)</h3>
+                            <div id="valAccuracySummary" style="font-size:0.55rem;color:var(--text-muted);margin-bottom:10px;">
+                                Collecting validation data...
+                            </div>
+                            <div id="valChartContainer" style="position:relative;width:100%;min-height:160px;background:var(--bg-surface);border-radius:6px;padding:8px;">
+                                <svg id="valChartSvg" style="width:100%;height:160px;"></svg>
+                                <div id="valChartTooltip" style="display:none;position:absolute;background:var(--bg-elevated);border:1px solid var(--border-default);border-radius:4px;padding:6px 8px;font-size:0.5rem;pointer-events:none;z-index:10;">
+                                    <div id="valTooltipTime" style="color:var(--text-muted);margin-bottom:2px;"></div>
+                                    <div><span style="color:#60a5fa;">Predicted:</span> <span id="valTooltipPred"></span></div>
+                                    <div><span style="color:#4ade80;">Actual:</span> <span id="valTooltipActual"></span></div>
+                                    <div><span style="color:var(--text-tertiary);">Error:</span> <span id="valTooltipError"></span></div>
+                                </div>
+                            </div>
+                            <div style="font-size:0.45rem;color:var(--text-faint);margin-top:4px;text-align:center;">
+                                <span style="color:#60a5fa;">●</span> Predicted LF &nbsp; <span style="color:#4ade80;">●</span> Actual LF &nbsp; <span style="color:#94a3b8;">○</span> Hard-flagged (excluded from avg)
+                            </div>
+                        </div>
+
+                        <!-- SHADOW MODEL HORSE RACE -->
+                        <div style="margin-top:20px;padding-top:15px;border-top:2px solid var(--btn-purple);">
+                            <h3 style="color:var(--accent-purple);font-size:0.8rem;margin-bottom:12px;">🏇 Shadow Model Horse Race</h3>
+                            <p style="font-size:0.5rem;color:var(--text-muted);margin-bottom:12px;">
+                                Three alternative GF estimation approaches running alongside production. Display-only — never affects the main estimate.
+                            </p>
+
+                            <!-- 2×2 Model Comparison Grid -->
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+                                <!-- Production (reference) -->
+                                <div style="background:var(--bg-surface);padding:10px;border-radius:6px;text-align:center;border:2px solid var(--accent-green);">
+                                    <div style="font-size:0.45rem;color:var(--text-muted);">🟢 PRODUCTION</div>
+                                    <div id="shadow-prod-cfs" style="font-size:0.9rem;color:var(--accent-green);font-weight:700;">--</div>
+                                    <div id="shadow-prod-stage" style="font-size:0.55rem;color:var(--text-tertiary);">-- ft</div>
+                                </div>
+                                <!-- LF Feedback -->
+                                <div style="background:var(--bg-surface);padding:10px;border-radius:6px;text-align:center;border:2px solid var(--accent-orange);">
+                                    <div style="font-size:0.45rem;color:var(--text-muted);">🔶 LF FEEDBACK</div>
+                                    <div id="shadow-lf-cfs" style="font-size:0.9rem;color:var(--accent-orange);font-weight:700;">--</div>
+                                    <div id="shadow-lf-stage" style="font-size:0.55rem;color:var(--text-tertiary);">-- ft</div>
+                                    <div id="shadow-lf-delta" style="font-size:0.45rem;color:var(--text-muted);margin-top:2px;">--</div>
+                                </div>
+                                <!-- Online Regression -->
+                                <div style="background:var(--bg-surface);padding:10px;border-radius:6px;text-align:center;border:2px solid var(--accent-teal);">
+                                    <div style="font-size:0.45rem;color:var(--text-muted);">🔷 ONLINE REGRESSION</div>
+                                    <div id="shadow-reg-cfs" style="font-size:0.9rem;color:var(--accent-teal);font-weight:700;">--</div>
+                                    <div id="shadow-reg-stage" style="font-size:0.55rem;color:var(--text-tertiary);">-- ft</div>
+                                    <div id="shadow-reg-delta" style="font-size:0.45rem;color:var(--text-muted);margin-top:2px;">--</div>
+                                </div>
+                                <!-- Kalman Filter -->
+                                <div style="background:var(--bg-surface);padding:10px;border-radius:6px;text-align:center;border:2px solid var(--accent-purple);">
+                                    <div style="font-size:0.45rem;color:var(--text-muted);">🟣 KALMAN FILTER</div>
+                                    <div id="shadow-kal-cfs" style="font-size:0.9rem;color:var(--accent-purple);font-weight:700;">--</div>
+                                    <div id="shadow-kal-stage" style="font-size:0.55rem;color:var(--text-tertiary);">-- ft</div>
+                                    <div id="shadow-kal-delta" style="font-size:0.45rem;color:var(--text-muted);margin-top:2px;">--</div>
+                                </div>
+                            </div>
+
+                            <!-- Leaderboard (Phase 2 — empty placeholder) -->
+                            <div style="background:var(--bg-base);border-radius:6px;padding:10px;margin-bottom:10px;">
+                                <div id="shadow-leaderboard-header" style="font-size:0.55rem;color:var(--text-muted);text-align:center;margin-bottom:6px;">LEADERBOARD (awaiting validated predictions)</div>
+                                <div id="shadow-leaderboard" style="font-size:0.5rem;color:var(--text-faint);text-align:center;">
+                                    📊 Leaderboard will populate after Phase 2 (server-side validation)
+                                </div>
+                            </div>
+
+                            <!-- Diagnostics (collapsible) -->
+                            <details style="margin-bottom:10px;">
+                                <summary style="font-size:0.55rem;color:var(--accent-purple);cursor:pointer;">🔧 Model Diagnostics</summary>
+                                <div style="background:var(--bg-base);border-radius:6px;padding:10px;margin-top:6px;">
+                                    <div style="font-size:0.5rem;color:var(--text-muted);margin-bottom:6px;">LF Feedback</div>
+                                    <div id="shadow-diag-lf" style="font-size:0.45rem;color:var(--text-tertiary);font-family:monospace;">
+                                        Correction: 0.0% | Pending prediction: none
+                                    </div>
+                                    <div style="font-size:0.5rem;color:var(--text-muted);margin-top:8px;margin-bottom:6px;">Online Regression</div>
+                                    <div id="shadow-diag-reg" style="font-size:0.45rem;color:var(--text-tertiary);font-family:monospace;">
+                                        Weights: not initialized | Train count: 0
+                                    </div>
+                                    <div style="font-size:0.5rem;color:var(--text-muted);margin-top:8px;margin-bottom:6px;">Kalman Filter</div>
+                                    <div id="shadow-diag-kal" style="font-size:0.45rem;color:var(--text-tertiary);font-family:monospace;">
+                                        State: not initialized | P: --
+                                    </div>
+                                </div>
+                            </details>
+
+                            <!-- Reset button -->
+                            <button class="learn-btn" id="resetShadowModelsBtn" style="background:var(--btn-purple);margin-top:5px;">🏇 Reset All Shadow Models</button>
+                            <p style="font-size:0.45rem;color:var(--text-muted);margin-top:5px;">Clears all shadow model learned state. Models restart from scratch.</p>
+                        </div>
+
+                        <button class="learn-btn" id="downloadBackupBtn" style="background:var(--btn-info);margin-top:10px;">📥 Download Backup (JSON)</button>
+                        <p style="font-size:0.45rem;color:var(--text-muted);margin-top:5px;">Exports current GF correction bins + learning metadata + forecast accuracy as a JSON file. Read-only — changes nothing.</p>
+
+                        <button class="learn-btn" id="lockLearningBtn" style="background:var(--text-faint);margin-top:10px;">🔒 Lock Section</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer>
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+                <img src="gs-logo.png" alt="GS" style="height:14px;opacity:0.6;" onerror="this.style.display='none'">
+                © 2026 <a id="gs-credit" href="https://www.americanwhitewater.org/" target="_blank" rel="noopener" title="Click me!" style="color:inherit;text-decoration:none;">Gordon Shumway</a>
+            </span> • Licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a> •
+<a href="https://github.com/sebjilke/potomac-pulse" target="_blank" style="color:var(--accent-blue);">Open Source</a> • <span id="app-version-text" style="opacity:0.6;">v39.16</span>
+        </footer>
+    </div>
+
+</body>
+</html>

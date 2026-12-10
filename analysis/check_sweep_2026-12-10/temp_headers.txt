@@ -1,0 +1,14 @@
+HTTP/2 200 
+age: 0
+cache-control: public,max-age=0,must-revalidate
+cache-status: "Netlify Durable"; fwd=stale; ttl=-3224; stored
+cache-status: "Netlify Edge"; fwd=miss; fwd-status=200; stored
+content-type: application/json; charset=utf-8
+date: Thu, 10 Dec 2026 18:32:20 GMT
+netlify-vary: query=set
+server: Netlify
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+vary: Accept-Encoding
+x-content-type-options: nosniff
+x-nf-request-id: 01M9GKMKF097KMB6BTE4HS2QEP
+
