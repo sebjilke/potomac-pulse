@@ -51,7 +51,8 @@ describe('map and Leaflet are gone', () => {
     it('the CSP has no tile host and still allows data: images', () => {
         const toml = read('netlify.toml');
         assert.ok(!/cartocdn|arcgisonline|basemaps/.test(toml));
-        assert.ok(toml.includes("img-src 'self' data:;"));
+        // v39.17: the image rule also lists the visit counter's address (its image fallback), still no tile host
+        assert.ok(toml.includes("img-src 'self' data: https://potomacpulse.goatcounter.com;"));
     });
     it('main.css has no map, Leaflet, popup or legend rules', () => {
         for (const re of [/\.leaflet-/, /#map\b/, /show-map/, /\.map-legend/, /\.pop-/, /\.map-loading/, /\.gauge-label/, /\.btn\.active/]) assert.ok(!re.test(css), String(re));
