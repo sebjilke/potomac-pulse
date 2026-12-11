@@ -32,7 +32,7 @@ describe('replacement text is present', () => {
             'The model learns from most checks, even when no one is looking at the site, but it can lag a fast-changing river.',
             'The server checks one earlier prediction at a time against what Little Falls actually recorded',
             'so most hourly predictions are never scored.',
-            'It mostly reflects how complete the inputs are (tributary gauges reporting, upstream timing, Edwards Ferry agreeing). It also drops when the latest check against Little Falls was far off. It is not a measured error rate.',
+            'It mostly reflects how complete the inputs are (tributary gauges reporting, upstream timing, Edwards Ferry agreeing). It also drops one step after a check against Little Falls found the estimate at least 15% too low, until a later check no longer finds it clearly too low. It is not a measured error rate.',
             'the typical (median) miss was about 9% at every level, and a few High readings were off by more than 25%.'
         ]) assert.ok(html.includes(s), s);
     });
@@ -42,7 +42,7 @@ describe('replacement text is present', () => {
         assert.ok(appendix.includes('The model learns from most checks, even when no browsers are open, but it can lag a fast-changing river.'));
         assert.ok(appendix.includes('whenever the single pending prediction'));
     });
-    it('appendix confidence section matches the legend', () => assert.ok(appendix.includes('It is not a measured error rate.') && appendix.includes('it also drops when the latest check against Little Falls was far off')));
+    it('appendix confidence section matches the legend', () => assert.ok(appendix.includes('It is not a measured error rate.') && appendix.includes('it also drops one step after a check against Little Falls found the estimate at least 15% too low, until a later check finds it less than 7.5% too low (an estimate that is too high also counts); it stops when there has been no check for 12 hours')));
     it('README hourly line carries the pending condition', () => assert.ok(readme.includes('stored only if no earlier prediction is still waiting to be checked')));
     it('README', () => assert.ok(readme.includes('each time the single pending prediction matures')));
 });

@@ -24,6 +24,7 @@ Written 2026-12-10 on the owner's word ("Overview doc only"; TODO C13). It lists
 | When | Piece of work | Status | Read first |
 |---|---|---|---|
 | 2026-12-10 | [Read-only check sweep of the rows marked "a check is still missing"](#read-only-check-sweep-of-the-rows-marked-a-check-is-still-missing) | done 2026-12-10 (TODO D35) | `analysis/check_sweep_2026-12-10/REPORT.md` |
+| 2026-12-10 | [Clean-up release v39.18: 13 small display and wording items](#clean-up-release-v3918-13-small-display-and-wording-items) | shipped v39.18 (TODO C14) | `analysis/v39.18-cleanup-plan-2026-12-10.md (its Part 3 is the specification)` |
 | 2026-11-30 | [Opening the sealed rise of 28 to 29 November](#opening-the-sealed-rise-of-28-to-29-november) | done (opened 2026-12-01; related D31, D34 closed for now) | `analysis/sealed_rise_2026-11-30/REPORT.md` |
 | 2026-11-28 | [The 120% cap: options and evidence sheet](#the-120-cap-options-and-evidence-sheet) | closed (D32) | `analysis/cap_options_2026-11-28/EVIDENCE.md` |
 | 2026-11-28 | [Fresh look at whether the cap makes sense](#fresh-look-at-whether-the-cap-makes-sense) | closed (D33; work continued under D31) | `analysis/cap_first_principles_2026-11-28/MEMO.md` |
@@ -49,7 +50,7 @@ Written 2026-12-10 on the owner's word ("Overview doc only"; TODO C13). It lists
 | 2026-11-12 | [Clean screen: plain labels and one notice box](#clean-screen-plain-labels-and-one-notice-box) | shipped v39.8 | `analysis/clean-screen-plan-2026-11-12.md` |
 | 2026-11-12 | [v39.7 startup and refresh: no endless "Loading", refresh on wake](#v397-startup-and-refresh-no-endless-loading-refresh-on-wake) | shipped v39.7 (follow-ups S1 to S5) | `analysis/startup-refresh-plan-2026-11-12.md` |
 | 2026-11-11 | [Does faster hourly learning help the estimate early in big rises? (A6)](#does-faster-hourly-learning-help-the-estimate-early-in-big-rises-a6) | closed 2026-11-12, gate failed. TODO A6. | `analysis/multipending-responsiveness-verdict-2026-11-12.md` |
-| 2026-11-11 | [Customer-experience review of the site](#customer-experience-review-of-the-site) | partly shipped (v39.7, v39.8); F3 (TODO S4) goes into the clean-up release decided 2026-12-10 | `analysis/cx-review-2026-11-11.md` |
+| 2026-11-11 | [Customer-experience review of the site](#customer-experience-review-of-the-site) | partly shipped (v39.7, v39.8); F3 (TODO S4) shipped in v39.18 (2026-12-11) | `analysis/cx-review-2026-11-11.md` |
 | 2026-11-10 | [Who is writing orphan rise_event rows into the database? (A10)](#who-is-writing-orphan-riseevent-rows-into-the-database-a10) | done, follow-ups open (table-level grants for anon; whether net.http_get is reachable). TODO A10 and A3g. | `analysis/orphan-writer-2026-11-10/verdict.md` |
 | 2026-11-10 | [Post-mortem of the October 2026 flood, through the whole app](#post-mortem-of-the-october-2026-flood-through-the-whole-app) | done; follow-up items tracked in TODO A1 to A12 (most closed; A5 and A8 parked to spring 2027 by the owner on 2026-12-10) | `analysis/pulse-audit-2026-10/REPORT.md` |
 | 2026-11-10 | [Rising-limb travel lookup and Point of Rocks change correction (A7 backtest)](#rising-limb-travel-lookup-and-point-of-rocks-change-correction-a7-backtest) | closed 2026-11-11, gate failed. TODO A7. | `analysis/rising-limb-travel-verdict-2026-11-11.md` |
@@ -57,7 +58,7 @@ Written 2026-12-10 on the owner's word ("Overview doc only"; TODO C13). It lists
 | 2026-11-10 | [How the 120% cap works, and what it did in October](#how-the-120-cap-works-and-what-it-did-in-october) | closed (A4b); the display half shipped as v39.3 (see cap indicator) | `analysis/cap-mechanism-map-2026-11-10.md` |
 | 2026-11-10 | [Show when the 120% cap holds the number down](#show-when-the-120-cap-holds-the-number-down) | shipped v39.3 (TODO A4a) | `analysis/cap-indicator-plan-2026-11-10.md` |
 | 2026-11-10 | [Creek level bands and How It Works corrections](#creek-level-bands-and-how-it-works-corrections) | shipped v39.4 (TODO A9) | `analysis/creeks-highwater-and-howitworks-plan-2026-11-10.md` |
-| 2026-11-10 | [Decision brief for audit items A5 to A8](#decision-brief-for-audit-items-a5-to-a8) | superseded by the per-item outcomes: A5 logging v39.6, backtest parked to spring 2027; A6 gate failed; A7 gate failed; A8 logging v39.6, "90% CI" row to come off (C14), rebuild parked to spring 2027 (owner, 2026-12-10) | `analysis/decision-brief-A5-A8-2026-11-10.md` |
+| 2026-11-10 | [Decision brief for audit items A5 to A8](#decision-brief-for-audit-items-a5-to-a8) | superseded by the per-item outcomes: A5 logging v39.6, backtest parked to spring 2027; A6 gate failed; A7 gate failed; A8 logging v39.6, "90% CI" row removed in v39.18, rebuild parked to spring 2027 (owner, 2026-12-10) | `analysis/decision-brief-A5-A8-2026-11-10.md` |
 | 2026-11-10 | [Search basics: robots.txt, sitemap, title and meta tags](#search-basics-robotstxt-sitemap-title-and-meta-tags) | shipped v39.5 (owner-side steps such as Search Console are left to the owner; whether done is not recorded) | `analysis/seo-basics-2026-11-10.md` |
 | 2026-11-10 | [Stale-cache fix: network-first river data, honest "Updated" label](#stale-cache-fix-network-first-river-data-honest-updated-label) | shipped v39.1 (A1; follow-ups listed in TODO under "Follow-ups from A1") | `analysis/stale-cache-fix-plan-2026-11-10.md` |
 | 2026-11-10 | [Log Difficult Run, confidence label and 90% band](#log-difficult-run-confidence-label-and-90-band) | shipped v39.6 (A5, A8) | `analysis/truth-and-confidence-logging-plan-2026-11-10.md` |
@@ -115,6 +116,18 @@ Written 2026-12-10 on the owner's word ("Overview doc only"; TODO C13). It lists
 - **Read first:** analysis/check_sweep_2026-12-10/REPORT.md
 - **Other documents:** none
 - **Data and code:** the live site's answers of that day as saved by the checker (the page, its headers, the four data sets with their headers) and inspect.py, the small program that unpacks them
+
+### Clean-up release v39.18: 13 small display and wording items
+
+- **When:** 2026-12-10 (plan, audit, build) and 2026-12-11 (re-audit, release)
+- **Status:** shipped v39.18 (TODO C14)
+- **Asked:** The owner, 2026-12-10: he decided the contents item by item ("so we can close this all out") and approved a sorted list of small leftovers ("yes approved"); shipped on his "resume and ship".
+- **Question:** Build 13 small display and wording items without changing the estimate, the forecast numbers, the learning or the server.
+- **Outcome:** Plan audit: "PROCEED AFTER CHANGES" (no blocker, 13 findings, all accepted). Re-audit of the build: "SHIP" (three wording points, taken up). The estimate is byte-identical before and after on every characterization fixture; the forecast cards and posted bodies differ only in the hover text "(earlier estimate)". The "Next 24h" fix was made on the display side only, because the same trend value also feeds the estimate.
+- **Read first:** analysis/v39.18-cleanup-plan-2026-12-10.md (its Part 3 is the specification)
+- **Other documents:** analysis/v39.18-cleanup-plan-2026-12-10.PLAN_AUDIT.md; analysis/v39.18-cleanup-plan-2026-12-10.REAUDIT.md
+- **Data and code:** analysis/v39.18-cleanup-proof/ (two scripts and the dumps before and after the change)
+- **Not established:** How the new labels and sentences look on a real screen; the three ice states and the two new card labels have been seen in fixtures only.
 
 ### Opening the sealed rise of 28 to 29 November
 
@@ -409,7 +422,7 @@ Written 2026-12-10 on the owner's word ("Overview doc only"; TODO C13). It lists
 ### Customer-experience review of the site
 
 - **When:** 2026-11-11
-- **Status:** partly shipped (v39.7, v39.8); F3 (TODO S4) goes into the clean-up release decided 2026-12-10
+- **Status:** partly shipped (v39.7, v39.8); F3 (TODO S4) shipped in v39.18 (2026-12-11)
 - **Question:** Review the website and its functions from a paddler's point of view and rank what could be improved (review only, nothing changed).
 - **Outcome:** Review states "Nothing here is a decision. The owner picks what, if anything, to do." Top finding: the card says "ESTIMATED NOW" with no age shown when inputs are old. TODO and CHANGELOG show parts were built: F1, F2, F6 in v39.7; F7, F8, F10, F12 in v39.8; F3 (old-estimate label) is still open as TODO S4.
 - **Read first:** analysis/cx-review-2026-11-11.md
@@ -500,7 +513,7 @@ Written 2026-12-10 on the owner's word ("Overview doc only"; TODO C13). It lists
 ### Decision brief for audit items A5 to A8
 
 - **When:** 2026-11-10
-- **Status:** superseded by the per-item outcomes: A5 logging v39.6, backtest parked to spring 2027; A6 gate failed; A7 gate failed; A8 logging v39.6, "90% CI" row to come off (C14), rebuild parked to spring 2027 (owner, 2026-12-10)
+- **Status:** superseded by the per-item outcomes: A5 logging v39.6, backtest parked to spring 2027; A6 gate failed; A7 gate failed; A8 logging v39.6, "90% CI" row removed in v39.18, rebuild parked to spring 2027 (owner, 2026-12-10)
 - **Question:** Put one decision each to the owner on Difficult Run scoring (A5), multi-pending (A6), rising-limb travel fix (A7) and confidence band and labels (A8).
 - **Outcome:** Brief recommends: A5 "C then A" (log first, adopt only if a backtest passes); A6 do not build now, run a narrow backtest after A7; A7 gated backtest; A8 drop High/Medium/Low label, test a recalibrated band. TODO shows: A5 and A8 logging live in v39.6, backtests pending; A6 closed 2026-11-12, gate failed; A7 closed 2026-11-11, gate failed.
 - **Read first:** analysis/decision-brief-A5-A8-2026-11-10.md
@@ -764,7 +777,7 @@ Written 2026-12-10 on the owner's word ("Overview doc only"; TODO C13). It lists
 - **When:** 2026-06-16 to 2026-06-17
 - **Status:** shipped v36.1
 - **Question:** Re-derive the empirical 90% band on the corrected residual and fix its sign and asymmetry, using a production-faithful replay.
-- **Outcome:** Plan (two auditors, all findings accepted) and a spec that Python and R must match within 0.01. CHANGELOG v36.1 (2026-06-17): "Corrected-residual confidence band (C2) - MINOR", band now [estimate - q95, estimate - q05]. TODO.md later flags the band as derived under conditions production never met (D21); its re-derivation is parked to spring 2027 with A8 (owner, 2026-12-10), and the "90% CI" row is to come off the inputs panel (A8, C14).
+- **Outcome:** Plan (two auditors, all findings accepted) and a spec that Python and R must match within 0.01. CHANGELOG v36.1 (2026-06-17): "Corrected-residual confidence band (C2) - MINOR", band now [estimate - q95, estimate - q05]. TODO.md later flags the band as derived under conditions production never met (D21); its re-derivation is parked to spring 2027 with A8 (owner, 2026-12-10), and the "90% CI" row was removed from the inputs panel in v39.18 (A8).
 - **Read first:** analysis/ci_v36.1_backtest_plan.md
 - **Other documents:** analysis/ci_v361_derivation_spec.md
 - **Data and code:** ci_backtest_harness.mjs, ci_residuals_v361_multi.csv, ci_residuals_v361_single.csv, hourly_backtest_data_v361.csv, fetch_hourly_backtest_data_v361.py, error_distribution_v2_python.py, ci_v361_python.csv, ci_v361_R.csv

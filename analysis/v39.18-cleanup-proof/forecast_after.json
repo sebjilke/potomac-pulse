@@ -1,0 +1,199 @@
+{
+ "no-nws-forecast": {
+  "cardsHtml": "\n            <div class=\"forecast-period current\" data-hrs=\"0\" data-stage=\"3.40\" data-cfs=\"5000\" style=\"cursor:pointer;\">\n                <div class=\"fp-time\">Now<br><span class=\"fp-subtime\">Now</span></div>\n                <div class=\"fp-stage\">3.40 ft</div>\n                <div class=\"fp-cfs\">5,000 cfs</div>\n                \n            </div>\n        \n            <div class=\"forecast-period\" data-hrs=\"6\" data-stage=\"3.35\" data-cfs=\"5000\" title=\"No National Weather Service forecast available. A rough projection from the current estimate and the upstream reading.\" style=\"cursor:pointer;\">\n                <div class=\"fp-time\">+6h<br><span class=\"fp-subtime\">Tue 11pm</span></div>\n                <div class=\"fp-stage\">3.35 ft</div>\n                <div class=\"fp-cfs\">5,000 cfs</div>\n                <div class=\"fp-trend\" style=\"color:var(--text-tertiary)\">●</div>\n            </div>\n        \n            <div class=\"forecast-period\" data-hrs=\"12\" data-stage=\"3.35\" data-cfs=\"5000\" title=\"No National Weather Service forecast available. A rough projection from the current estimate and the upstream reading.\" style=\"cursor:pointer;\">\n                <div class=\"fp-time\">+12h<br><span class=\"fp-subtime\">Wed 5am</span></div>\n                <div class=\"fp-stage\">3.35 ft</div>\n                <div class=\"fp-cfs\">5,000 cfs</div>\n                <div class=\"fp-trend\" style=\"color:var(--text-tertiary)\">●</div>\n            </div>\n        \n            <div class=\"forecast-period\" data-hrs=\"24\" data-stage=\"3.35\" data-cfs=\"5000\" title=\"No National Weather Service forecast available. A rough projection from the current estimate and the upstream reading.\" style=\"cursor:pointer;\">\n                <div class=\"fp-time\">+24h<br><span class=\"fp-subtime\">Wed 5pm</span></div>\n                <div class=\"fp-stage\">3.35 ft</div>\n                <div class=\"fp-cfs\">5,000 cfs</div>\n                <div class=\"fp-trend\" style=\"color:var(--text-tertiary)\">●</div>\n            </div>\n        \n            <div class=\"forecast-period\" data-hrs=\"48\" data-stage=\"3.35\" data-cfs=\"5000\" title=\"No National Weather Service forecast available. A rough projection from the current estimate and the upstream reading.\" style=\"cursor:pointer;\">\n                <div class=\"fp-time\">+48h<br><span class=\"fp-subtime\">Thu 5pm</span></div>\n                <div class=\"fp-stage\">3.35 ft</div>\n                <div class=\"fp-cfs\">5,000 cfs</div>\n                <div class=\"fp-trend\" style=\"color:var(--text-tertiary)\">●</div>\n            </div>\n        ",
+  "posts": [],
+  "sourceText": "No Weather Service forecast. Rough projection.",
+  "sourceTitle": "No National Weather Service forecast available. A rough projection from the current estimate and the upstream reading.",
+  "tooltips": {
+   "hover-3": [
+    "Tue 2pm (earlier estimate)",
+    "6.30",
+    "10,700"
+   ],
+   "hover0": [
+    "Tue 5pm (earlier estimate)",
+    "3.40",
+    "5,000"
+   ],
+   "hover24": [
+    "Wed 5pm",
+    "3.35",
+    "5,000"
+   ],
+   "hover6": [
+    "Tue 11pm",
+    "3.35",
+    "5,000"
+   ],
+   "marker6": [
+    "Tue 11pm",
+    "3.35",
+    "5,000"
+   ]
+  }
+ },
+ "normal-flat-10812": {
+  "cardsHtml": "\n            <div class=\"forecast-period current\" data-hrs=\"0\" data-stage=\"6.43\" data-cfs=\"10812\" style=\"cursor:pointer;\">\n                <div class=\"fp-time\">Now<br><span class=\"fp-subtime\">Now</span></div>\n                <div class=\"fp-stage\">6.43 ft</div>\n                <div class=\"fp-cfs\">10,812 cfs</div>\n                \n            </div>\n        \n            <div class=\"forecast-period\" data-hrs=\"6\" data-stage=\"4.04\" data-cfs=\"10812\" title=\"National Weather Service forecast (arrival time varies with flow)\" style=\"cursor:pointer;\">\n                <div class=\"fp-time\">+6h<br><span class=\"fp-subtime\">Tue 11pm</span></div>\n                <div class=\"fp-stage\">4.04 ft</div>\n                <div class=\"fp-cfs\">10,800 cfs</div>\n                <div class=\"fp-trend\" style=\"color:var(--text-tertiary)\">●</div>\n            </div>\n        \n            <div class=\"forecast-period\" data-hrs=\"12\" data-stage=\"4.04\" data-cfs=\"10812\" title=\"National Weather Service forecast (arrival time varies with flow)\" style=\"cursor:pointer;\">\n                <div class=\"fp-time\">+12h<br><span class=\"fp-subtime\">Wed 5am</span></div>\n                <div class=\"fp-stage\">4.04 ft</div>\n                <div class=\"fp-cfs\">10,800 cfs</div>\n                <div class=\"fp-trend\" style=\"color:var(--text-tertiary)\">●</div>\n            </div>\n        \n            <div class=\"forecast-period\" data-hrs=\"24\" data-stage=\"4.04\" data-cfs=\"10812\" title=\"National Weather Service forecast (arrival time varies with flow)\" style=\"cursor:pointer;\">\n                <div class=\"fp-time\">+24h<br><span class=\"fp-subtime\">Wed 5pm</span></div>\n                <div class=\"fp-stage\">4.04 ft</div>\n                <div class=\"fp-cfs\">10,800 cfs</div>\n                <div class=\"fp-trend\" style=\"color:var(--text-tertiary)\">●</div>\n            </div>\n        \n            <div class=\"forecast-period\" data-hrs=\"48\" data-stage=\"4.04\" data-cfs=\"10812\" title=\"National Weather Service forecast (arrival time varies with flow)\" style=\"cursor:pointer;\">\n                <div class=\"fp-time\">+48h<br><span class=\"fp-subtime\">Thu 5pm</span></div>\n                <div class=\"fp-stage\">4.04 ft</div>\n                <div class=\"fp-cfs\">10,800 cfs</div>\n                <div class=\"fp-trend\" style=\"color:var(--text-tertiary)\">●</div>\n            </div>\n        ",
+  "posts": [
+   {
+    "body": {
+     "action": "storeForecastPredictions",
+     "forecasts": [
+      {
+       "createdAt": "2023-11-14T22:13:20.000Z",
+       "horizon": 6,
+       "persistenceCFS": 10812,
+       "predictedCFS": 10812,
+       "predictedStage": 4.042026666666667,
+       "source": "NWS",
+       "targetTime": "2023-11-15T04:13:20.000Z",
+       "travelApplied": true
+      },
+      {
+       "createdAt": "2023-11-14T22:13:20.000Z",
+       "horizon": 12,
+       "persistenceCFS": 10812,
+       "predictedCFS": 10812,
+       "predictedStage": 4.042026666666667,
+       "source": "NWS",
+       "targetTime": "2023-11-15T10:13:20.000Z",
+       "travelApplied": true
+      },
+      {
+       "createdAt": "2023-11-14T22:13:20.000Z",
+       "horizon": 24,
+       "persistenceCFS": 10812,
+       "predictedCFS": 10812,
+       "predictedStage": 4.042026666666667,
+       "source": "NWS",
+       "targetTime": "2023-11-15T22:13:20.000Z",
+       "travelApplied": true
+      },
+      {
+       "createdAt": "2023-11-14T22:13:20.000Z",
+       "horizon": 48,
+       "persistenceCFS": 10812,
+       "predictedCFS": 10812,
+       "predictedStage": 4.042026666666667,
+       "source": "NWS",
+       "targetTime": "2023-11-16T22:13:20.000Z",
+       "travelApplied": true
+      }
+     ]
+    },
+    "url": "/api/sync?endpoint=gf"
+   }
+  ],
+  "sourceText": "Source: National Weather Service forecast",
+  "sourceTitle": "National Weather Service forecast (arrival time varies with flow)",
+  "tooltips": {
+   "hover-3": [
+    "Tue 2pm (earlier estimate)",
+    "6.30",
+    "10,700"
+   ],
+   "hover0": [
+    "Tue 5pm (earlier estimate)",
+    "6.43",
+    "10,812"
+   ],
+   "hover24": [
+    "Wed 5pm",
+    "4.04",
+    "10,800"
+   ],
+   "hover6": [
+    "Tue 11pm",
+    "4.04",
+    "10,800"
+   ],
+   "marker6": [
+    "Tue 11pm",
+    "4.04",
+    "10,800"
+   ]
+  }
+ },
+ "nws-rising-5000": {
+  "cardsHtml": "\n            <div class=\"forecast-period current\" data-hrs=\"0\" data-stage=\"3.40\" data-cfs=\"5000\" style=\"cursor:pointer;\">\n                <div class=\"fp-time\">Now<br><span class=\"fp-subtime\">Now</span></div>\n                <div class=\"fp-stage\">3.40 ft</div>\n                <div class=\"fp-cfs\">5,000 cfs</div>\n                \n            </div>\n        \n            <div class=\"forecast-period\" data-hrs=\"6\" data-stage=\"3.67\" data-cfs=\"7499\" title=\"National Weather Service forecast (arrival time varies with flow)\" style=\"cursor:pointer;\">\n                <div class=\"fp-time\">+6h<br><span class=\"fp-subtime\">Tue 11pm</span></div>\n                <div class=\"fp-stage\">3.67 ft</div>\n                <div class=\"fp-cfs\">7,500 cfs</div>\n                <div class=\"fp-trend\" style=\"color:var(--color-rising)\">▲</div>\n            </div>\n        \n            <div class=\"forecast-period\" data-hrs=\"12\" data-stage=\"3.80\" data-cfs=\"8699\" title=\"National Weather Service forecast (arrival time varies with flow)\" style=\"cursor:pointer;\">\n                <div class=\"fp-time\">+12h<br><span class=\"fp-subtime\">Wed 5am</span></div>\n                <div class=\"fp-stage\">3.80 ft</div>\n                <div class=\"fp-cfs\">8,700 cfs</div>\n                <div class=\"fp-trend\" style=\"color:var(--color-rising)\">▲</div>\n            </div>\n        \n            <div class=\"forecast-period\" data-hrs=\"24\" data-stage=\"4.07\" data-cfs=\"11099\" title=\"National Weather Service forecast (arrival time varies with flow)\" style=\"cursor:pointer;\">\n                <div class=\"fp-time\">+24h<br><span class=\"fp-subtime\">Wed 5pm</span></div>\n                <div class=\"fp-stage\">4.07 ft</div>\n                <div class=\"fp-cfs\">11,100 cfs</div>\n                <div class=\"fp-trend\" style=\"color:var(--color-rising)\">▲</div>\n            </div>\n        \n            <div class=\"forecast-period\" data-hrs=\"48\" data-stage=\"4.52\" data-cfs=\"15899\" title=\"National Weather Service forecast (arrival time varies with flow)\" style=\"cursor:pointer;\">\n                <div class=\"fp-time\">+48h<br><span class=\"fp-subtime\">Thu 5pm</span></div>\n                <div class=\"fp-stage\">4.52 ft</div>\n                <div class=\"fp-cfs\">15,900 cfs</div>\n                <div class=\"fp-trend\" style=\"color:var(--color-rising)\">▲</div>\n            </div>\n        ",
+  "posts": [
+   {
+    "body": {
+     "action": "storeForecastPredictions",
+     "forecasts": [
+      {
+       "createdAt": "2023-11-14T22:13:20.000Z",
+       "horizon": 6,
+       "persistenceCFS": 5000,
+       "predictedCFS": 7499,
+       "predictedStage": 3.6698533637319954,
+       "source": "NWS",
+       "targetTime": "2023-11-15T04:13:20.000Z",
+       "travelApplied": true
+      },
+      {
+       "createdAt": "2023-11-14T22:13:20.000Z",
+       "horizon": 12,
+       "persistenceCFS": 5000,
+       "predictedCFS": 8699,
+       "predictedStage": 3.8042592291827155,
+       "source": "NWS",
+       "targetTime": "2023-11-15T10:13:20.000Z",
+       "travelApplied": true
+      },
+      {
+       "createdAt": "2023-11-14T22:13:20.000Z",
+       "horizon": 24,
+       "persistenceCFS": 5000,
+       "predictedCFS": 11099,
+       "predictedStage": 4.07452422000632,
+       "source": "NWS",
+       "targetTime": "2023-11-15T22:13:20.000Z",
+       "travelApplied": true
+      },
+      {
+       "createdAt": "2023-11-14T22:13:20.000Z",
+       "horizon": 48,
+       "persistenceCFS": 5000,
+       "predictedCFS": 15899,
+       "predictedStage": 4.523831944828028,
+       "source": "NWS",
+       "targetTime": "2023-11-16T22:13:20.000Z",
+       "travelApplied": true
+      }
+     ]
+    },
+    "url": "/api/sync?endpoint=gf"
+   }
+  ],
+  "sourceText": "Source: National Weather Service forecast",
+  "sourceTitle": "National Weather Service forecast (arrival time varies with flow)",
+  "tooltips": {
+   "hover-3": [
+    "Tue 2pm (earlier estimate)",
+    "6.30",
+    "10,700"
+   ],
+   "hover0": [
+    "Tue 5pm (earlier estimate)",
+    "3.40",
+    "5,000"
+   ],
+   "hover24": [
+    "Wed 5pm",
+    "4.07",
+    "11,100"
+   ],
+   "hover6": [
+    "Tue 11pm",
+    "3.67",
+    "7,500"
+   ],
+   "marker6": [
+    "Tue 11pm",
+    "3.67",
+    "7,500"
+   ]
+  }
+ }
+}

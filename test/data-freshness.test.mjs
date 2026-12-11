@@ -9,7 +9,7 @@ import { dirname, resolve } from 'node:path';
 import { build } from 'esbuild';
 import { toNewShape, paramOf } from './helpers/usgs-new-shape.mjs';
 import {
-    describeFreshness, readingFromData, shouldEarlyRefetch, formatAge, bandFor,
+    describeFreshness, freshnessFlags, estimateCardLabel, readingFromData, shouldEarlyRefetch, formatAge, bandFor,
     payloadReadingMs, isOldPayload,
     bodyTimeMs, classifyOldPayload, chainSuppressed, noteChainFoundNothing, clearChainMemo,
     BODY_FRESH_MIN, CHAIN_MEMO_MIN,
@@ -838,5 +838,40 @@ describe('title source follows body age (review B-5)', () => {
         assert.equal(f.text, 'Latest reading 40m ago');
         assert.equal(f.className, 'fresh');
         assert.match(f.title, /Source: saved copy/);
+    });
+});
+
+describe('v39.18 (S4): estimateCardLabel and the shared freshnessFlags rule', () => {
+    const base = { readingMs: NOW - 10 * MIN, bodyMs: NOW - 1 * MIN, fetchMs: NOW - 1 * MIN, now: NOW, online: true, source: 'live' };
+    it('fresh live readings: ESTIMATED NOW', () => assert.equal(estimateCardLabel(base), 'ESTIMATED NOW'));
+    it('119 minutes: ESTIMATED NOW; 120 minutes: ESTIMATE FROM OLD READINGS (the header limit)', () => {
+        assert.equal(estimateCardLabel({ ...base, readingMs: NOW - 119 * MIN }), 'ESTIMATED NOW');
+        assert.equal(estimateCardLabel({ ...base, readingMs: NOW - 120 * MIN }), 'ESTIMATE FROM OLD READINGS');
+    });
+    it('saved copy: cached, stale, offline, and old readings in an old body', () => {
+        for (const x of [{ source: 'cached' }, { source: 'stale' }, { online: false }, { readingMs: NOW - 200 * MIN, bodyMs: NOW - 200 * MIN, fetchMs: NOW - MIN }]) {
+            assert.equal(estimateCardLabel({ ...base, ...x }), 'ESTIMATE FROM A SAVED COPY', JSON.stringify(x));
+        }
+    });
+    it('a saved copy wins over old readings', () => {
+        assert.equal(estimateCardLabel({ ...base, readingMs: NOW - 300 * MIN, source: 'cached' }), 'ESTIMATE FROM A SAVED COPY');
+    });
+    it('source unavailable (no data at all) is old readings, even with fresh-looking times', () => {
+        assert.equal(estimateCardLabel({ ...base, source: 'unavailable', fetchMs: null, readingMs: null }), 'ESTIMATE FROM OLD READINGS');
+        assert.equal(estimateCardLabel({ ...base, source: 'unavailable' }), 'ESTIMATE FROM OLD READINGS');
+    });
+    it('unknown reading time on a live source: ESTIMATED NOW (no claim can be made)', () => {
+        assert.equal(estimateCardLabel({ ...base, readingMs: null }), 'ESTIMATED NOW');
+        assert.equal(estimateCardLabel({ ...base, readingMs: undefined, bodyMs: null }), 'ESTIMATED NOW');
+    });
+    it('unknown reading time together with a saved copy: saved copy', () => {
+        assert.equal(estimateCardLabel({ ...base, readingMs: null, source: 'stale' }), 'ESTIMATE FROM A SAVED COPY');
+    });
+    it('the header and the card take the same flags from freshnessFlags', () => {
+        const f = read('src/ui/data-freshness.js');
+        const d = f.slice(f.indexOf('export function describeFreshness'), f.indexOf('export function shouldEarlyRefetch'));
+        assert.match(d, /const \{ readingsOld, bodyAgeOld, saved \} = freshnessFlags\(/);
+        assert.doesNotMatch(d, /BODY_FRESH_MIN/);
+        assert.deepEqual(freshnessFlags({ ...base, readingMs: NOW - 200 * MIN, bodyMs: NOW - 200 * MIN }), { readingsOld: true, bodyAgeOld: true, saved: true });
     });
 });

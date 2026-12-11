@@ -174,9 +174,53 @@ export function bandFor(min) {
 
 const atLeast = (cls, floor) => (ORDER.indexOf(cls) < ORDER.indexOf(floor) ? floor : cls);
 const pad2 = (n) => String(n).padStart(2, '0');
-/** Local 24-hour H:MM clock, used by the header label and by the cap note. */
+/** Local 24-hour H:MM clock, used by the header label and by the cap line in the notice box (cap-indicator.js). */
 export const clock = (ms) => { const d = new Date(ms); return `${d.getHours()}:${pad2(d.getMinutes())}`; };
 const stamp = (ms) => (ms === null || ms === undefined ? 'none' : new Date(ms).toLocaleString());
+
+/**
+ * The shared rule behind "old readings" and "saved copy". The header label (describeFreshness) and the
+ * estimate card label (estimateCardLabel) both take it from here, so the two cannot drift apart.
+ * v39.18: moved out of describeFreshness unchanged.
+ * @param {Object} i
+ * @param {(number|null)} i.readingMs - Older of the Little Falls and Point of Rocks reading times.
+ * @param {(number|null)} [i.bodyMs] - Time the server generated the payload.
+ * @param {(number|null)} [i.fetchMs] - When the payload was fetched or saved.
+ * @param {number} i.now - Current time in ms.
+ * @param {boolean} i.online - Browser connectivity.
+ * @param {string} i.source - live, cached, stale or unavailable.
+ * @returns {{readingsOld: boolean, bodyAgeOld: boolean, saved: boolean}}
+ */
+export function freshnessFlags({ readingMs, bodyMs = null, fetchMs = null, now, online, source }) {
+    // v39.1 amendment: old readings in a body that was already old when fetched mean a saved copy,
+    // even when the fetch returned 200. Fresh readings are never affected by body time.
+    const readingsOld = readingMs !== null && readingMs !== undefined && Number.isFinite(readingMs) && (now - readingMs) / 60000 >= RECENT_MIN;
+    const bodyAgeOld = Number.isFinite(bodyMs) && ((fetchMs ?? now) - bodyMs) / 60000 > BODY_FRESH_MIN;
+    const bodyOld = readingsOld && bodyAgeOld;
+    const saved = !online || source === 'cached' || source === 'stale' || bodyOld;
+    return { readingsOld, bodyAgeOld, saved };
+}
+
+/** Labels of the Great Falls estimate card (v39.18, TODO S4). */
+export const CARD_LABEL_NOW = 'ESTIMATED NOW';
+export const CARD_LABEL_SAVED = 'ESTIMATE FROM A SAVED COPY';
+export const CARD_LABEL_OLD = 'ESTIMATE FROM OLD READINGS';
+
+/**
+ * Label of the estimate card when the estimate comes from the time-shifted branch. Checked in this order:
+ * (1) no data at all (source unavailable) is old readings; (2) a saved copy; (3) readings 120 minutes old or
+ * more; (4) otherwise, including an unknown reading time, "ESTIMATED NOW". No age in the label: the header
+ * beside the card gives it, and a number here would go stale between renders.
+ * @param {Object} i - As freshnessFlags.
+ * @returns {string} One of the three CARD_LABEL_* strings.
+ */
+export function estimateCardLabel(i) {
+    if (i.source === 'unavailable') return CARD_LABEL_OLD;
+    const { readingsOld, saved } = freshnessFlags(i);
+    if (saved) return CARD_LABEL_SAVED;
+    if (readingsOld) return CARD_LABEL_OLD;
+    return CARD_LABEL_NOW;
+}
 
 /**
  * Pure label decision.
@@ -192,12 +236,7 @@ const stamp = (ms) => (ms === null || ms === undefined ? 'none' : new Date(ms).t
  * @returns {{text: string, className: string, title: string}}
  */
 export function describeFreshness({ readingMs, lfMs = null, porMs = null, bodyMs = null, fetchMs = null, now, online, source }) {
-    // v39.1 amendment: old readings in a body that was already old when fetched mean a saved copy,
-    // even when the fetch returned 200. Fresh readings are never affected by body time.
-    const readingsOld = readingMs !== null && readingMs !== undefined && Number.isFinite(readingMs) && (now - readingMs) / 60000 >= RECENT_MIN;
-    const bodyAgeOld = Number.isFinite(bodyMs) && ((fetchMs ?? now) - bodyMs) / 60000 > BODY_FRESH_MIN;
-    const bodyOld = readingsOld && bodyAgeOld;
-    const saved = !online || source === 'cached' || source === 'stale' || bodyOld;
+    const { readingsOld, bodyAgeOld, saved } = freshnessFlags({ readingMs, bodyMs, fetchMs, now, online, source });
     // The hover names an old body as a saved copy even when the readings are fresh (text and class stay as before, A3).
     const where = (saved || bodyAgeOld) ? 'saved copy' : 'live';
     const times = `Little Falls reading: ${stamp(lfMs)}. Point of Rocks reading: ${stamp(porMs)}. Server response: ${stamp(Number.isFinite(bodyMs) ? bodyMs : null)}. Fetched: ${fetchMs ? new Date(fetchMs).toLocaleString() : 'unknown'}. Source: ${where}.`;

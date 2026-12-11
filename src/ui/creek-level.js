@@ -150,7 +150,8 @@ export function creekBanner(bands, total) {
         // Nothing current at or above the minimum. Only claim "Nothing running" when every creek has a current reading.
         if (old + nodata === 0) return { emoji: '⚫', text: 'Nothing running', tone: 'quiet' };
         if (old + nodata >= total) return { emoji: '⚪', text: `Creek levels unknown${oldPart}${noPart}`, tone: 'unknown' };
-        return { emoji: '⚪', text: `No current reading at or above minimum${oldPart}${noPart}. Levels for those creeks are unknown.`, tone: 'unknown' };
+        const unknownLine = old + nodata === 1 ? 'The level of that creek is unknown.' : 'Levels for those creeks are unknown.';
+        return { emoji: '⚪', text: `No current reading at or above minimum${oldPart}${noPart}. ${unknownLine}`, tone: 'unknown' };
     }
     const text = `${active} of ${total} creeks at or above their minimum flow${very > 0 ? ` · ${very} at 5x or more` : ''}${oldPart}${noPart}`;
     const tone = top === 'veryhigh' ? 'veryhigh' : top === 'high' ? 'high' : 'running';

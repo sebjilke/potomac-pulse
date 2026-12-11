@@ -16,7 +16,7 @@ describe('plain labels in index.html (before the How It Works tab)', () => {
     for (const old of ['Target gauge', 'PoR →', 'LF scale', 'PoR→GF', 'GF→LF', 'Flow bin', 'Learned correction', '120% ceiling', 'EF Cross-check', 'power-law estimate']) {
         it(`no longer contains "${old}"`, () => assert.ok(!app.includes(old)));
     }
-    it('keeps "90% CI" (the wording waits for TODO A8)', () => assert.ok(app.includes('>90% CI<')));
+    it('no longer shows "90% CI" (removed in v39.18, TODO A8)', () => assert.ok(!app.includes('90% CI')));
     it('the new wording is there', () => {
         for (const t of [
             'aria-label="Little Falls gauge, below Great Falls"',

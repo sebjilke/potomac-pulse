@@ -24,6 +24,7 @@ before(async () => {
     const entry = [
         `export { fetchData } from ${q('src/data/fetch.js')};`,
         `export { updateGreatFallsUI, updateForecastPeriods, showGraphMarker } from ${q('src/ui/great-falls-ui.js')};`,
+        `export { updateUI } from ${q('src/ui/gauges-ui.js')};`,
         `export { estimateLFStage } from ${q('src/model/shared-model.js')};`,
         `export { on, clear } from ${q('src/state/event-bus.js')};`,
         `export { clearChainMemo } from ${q('src/ui/data-freshness.js')};`,
@@ -70,6 +71,13 @@ const porIceBody = () => {
     const t = Date.now() - 5 * MIN;
     return { value: { queryInfo: { note: [{ value: iso(Date.now()), title: 'requestDT' }] }, timeSeries: [
         series(LF, [pt(t, 5000)]), series(POR, [pt(t, -999999, ['Ice'])])] } };
+};
+// Little Falls is ice-flagged but has an older valid point (so it has a flow); Point of Rocks reads normally.
+const lfIceBody = (porIced = false) => {
+    const t = Date.now() - 5 * MIN;
+    return { value: { queryInfo: { note: [{ value: iso(Date.now()), title: 'requestDT' }] }, timeSeries: [
+        series(LF, [pt(t - 60 * MIN, 5000), pt(t, -999999, ['Ice'])]),
+        series(POR, porIced ? [pt(t - 60 * MIN, 4000), pt(t, -999999, ['Ice'])] : [pt(t, 4000)])] } };
 };
 const efBody = () => ({ value: { timeSeries: [{ values: [{ value: [pt(Date.now() - 5 * MIN, 5.2)] }] }] } });
 const ok = (b) => ({ ok: true, json: async () => b });
@@ -226,6 +234,55 @@ describe('graph tooltip agrees with the cards (PA-4)', () => {
     });
 });
 
+describe('v39.18 C3: the hover on a past point says "earlier estimate"', () => {
+    it('a point 3 h back ends with "(earlier estimate)" and never says "observed"; a future point has no suffix', () => {
+        setNws(10812);
+        B.store.setGfHistory([{ timestamp: Date.now() - 3 * 3600000, cfs: 10700, stage: 6.3 }, { timestamp: Date.now() - 1 * 3600000, cfs: 10790, stage: 6.4 }]);
+        B.updateForecastPeriods(gfEst(10812));
+        const hover = el('gf-graph-hover');
+        const xAt = (hrs) => 35 + ((hrs + 24) / 72) * 235;
+        hover.onmousemove({ clientX: xAt(-3) });
+        assert.ok(el('gf-tooltip-time').textContent.endsWith(' (earlier estimate)'), el('gf-tooltip-time').textContent);
+        assert.ok(!/observed/.test(el('gf-tooltip-time').textContent));
+        hover.onmousemove({ clientX: xAt(6) });
+        assert.ok(!/earlier estimate|observed/.test(el('gf-tooltip-time').textContent), el('gf-tooltip-time').textContent);
+    });
+});
+
+describe('v39.18 C1: the long-ice hover text says 7 days (gauge list)', () => {
+    const POR_ICE = { iceAffected: true, iceLongTerm: true, q: 100 };
+    it('an estimated cell says it is estimated from the drainage area', () => {
+        B.store.setData({ [POR]: { ...POR_ICE, estimated: true } });
+        B.updateUI();
+        assert.equal(el('q-' + POR).title, 'Ice-affected: no valid reading in the last 7 days. Estimated from drainage area.');
+    });
+    it('a cell that is not estimated does not say it is estimated', () => {
+        B.store.setData({ [POR]: { ...POR_ICE } });
+        B.updateUI();
+        assert.equal(el('q-' + POR).title, 'Ice-affected: no valid reading in the last 7 days.');
+    });
+});
+
+describe('v39.18 C9: "Next 24h" is empty without a 24 h forecast point (gauge list)', () => {
+    const trend = (f24) => ({ source: 'NWS', direction: 'up', rate: 0.3, forecast24: f24, forecast48: 1300 });
+    it('a 48 h-only trend leaves the cell empty; with a 24 h point it shows an arrow and a percentage', () => {
+        const id = '01618000';
+        B.store.setData({ [id]: { q: 1000, trend: trend(null) } });
+        B.updateUI();
+        assert.equal(el('trend-' + id).textContent, '');
+        B.store.setData({ [id]: { q: 1000, trend: trend(1500) } });
+        B.updateUI();
+        assert.equal(el('trend-' + id).textContent, '↑ +30%');
+    });
+    it('the trend object itself is not changed by the display', () => {
+        const id = '01618000';
+        const t = trend(null);
+        B.store.setData({ [id]: { q: 1000, trend: t } });
+        B.updateUI();
+        assert.deepEqual(B.store.data[id].trend, trend(null));
+    });
+});
+
 describe('Edwards Ferry-only render: spelled-out labels (A, PA-13)', () => {
     it('the card, the trend, the confidence and the panel say "Edwards Ferry", never "EF"', async () => {
         net = { main: porIceBody, ef: true };
@@ -235,10 +292,84 @@ describe('Edwards Ferry-only render: spelled-out labels (A, PA-13)', () => {
         assert.equal(el('gf-estimate-label').textContent, '❄️ ESTIMATE FROM EDWARDS FERRY ONLY');
         assert.match(el('gf-trend').textContent, /^[▲▼●] (RISING|FALLING|STEADY) \(Edwards Ferry trend\)$/);
         assert.equal(el('gf-confidence').textContent, 'Confidence: LOW (Edwards Ferry only)');
-        for (const id of ['gf-input-flowbin', 'gf-input-correction', 'gf-input-uncertainty', 'gf-input-ceiling']) {
+        for (const id of ['gf-input-flowbin', 'gf-input-correction', 'gf-input-ceiling']) {
             assert.equal(el(id).textContent, 'N/A (Edwards Ferry only)', id);
         }
         for (const e of Object.values(els)) assert.ok(!/\bEF\b/.test(String(e.textContent)), `${e.id}: ${e.textContent}`);
+    });
+});
+
+describe('v39.18 C2: the Point of Rocks row names the iced gauge in the Edwards Ferry-only state', () => {
+    const load = async (body) => {
+        net = { main: body, ef: true };
+        B.on('data:updated', B.updateGreatFallsUI);
+        await B.fetchData();
+        assert.ok(B.store.gfEstimate?.efOnly, 'the fixture reaches the Edwards Ferry-only branch');
+    };
+    it('only Point of Rocks iced', async () => {
+        await load(porIceBody);
+        assert.equal(el('gf-input-por').textContent, '❄️ ice-affected');
+    });
+    it('only Little Falls iced', async () => {
+        await load(() => lfIceBody(false));
+        assert.equal(B.store.data[LF].iceAffected, true);
+        assert.ok(!B.store.data[POR].iceAffected);
+        assert.equal(el('gf-input-por').textContent, 'Not used: Little Falls is ice-affected');
+    });
+    it('both iced', async () => {
+        await load(() => lfIceBody(true));
+        assert.equal(B.store.data[LF].iceAffected, true);
+        assert.equal(B.store.data[POR].iceAffected, true);
+        assert.equal(el('gf-input-por').textContent, '❄️ ice-affected (Little Falls too)');
+    });
+});
+
+describe('v39.18 S4: the card label says when the number rests on old readings or a saved copy', () => {
+    // 36 h of 15-minute Point of Rocks points ending `ageMin` minutes ago, so the time-shifted branch is used.
+    const longBody = (ageMin) => {
+        const end = Date.now() - ageMin * MIN;
+        const por = [];
+        for (let k = 36 * 4; k >= 0; k--) por.push(pt(end - k * 15 * MIN, 4000));
+        return { value: { queryInfo: { note: [{ value: iso(Date.now()), title: 'requestDT' }] }, timeSeries: [
+            series(LF, [pt(end, 5000)]), series(POR, por)] } };
+    };
+    const load = async (body) => {
+        net = { main: body, ef: true };
+        B.on('data:updated', B.updateGreatFallsUI);
+        await B.fetchData();
+        assert.ok(B.store.gfEstimate && !B.store.gfEstimate.efOnly, 'an estimate is shown');
+        assert.equal(B.store.gfEstimate.useTimeShifted, true, 'the time-shifted branch (the one with the label) is in use');
+    };
+    it('a normal fresh load shows ESTIMATED NOW', async () => {
+        await load(() => longBody(5));
+        assert.equal(B.store.dataSource, 'live');
+        assert.equal(el('gf-estimate-label').textContent, 'ESTIMATED NOW');
+    });
+    it('readings 4 hours old from a live answer show ESTIMATE FROM OLD READINGS', async () => {
+        await load(() => longBody(240));
+        assert.ok(B.store.lastReading.ms <= Date.now() - 120 * MIN);
+        assert.equal(el('gf-estimate-label').textContent, 'ESTIMATE FROM OLD READINGS');
+    });
+    it('a saved copy (the page is offline) shows ESTIMATE FROM A SAVED COPY', async () => {
+        await load(() => longBody(5));
+        setGlobal('navigator', { onLine: false });
+        B.updateGreatFallsUI();
+        assert.equal(el('gf-estimate-label').textContent, 'ESTIMATE FROM A SAVED COPY');
+    });
+});
+
+describe('v39.18 A8: the 90% CI row is gone from every render', () => {
+    it('a normal render and an Edwards Ferry-only render touch no element about the uncertainty band', async () => {
+        net = { main: () => fresh(), ef: true };
+        B.on('data:updated', B.updateGreatFallsUI);
+        await B.fetchData();
+        assert.ok(B.store.gfEstimate && !B.store.gfEstimate.efOnly);
+        assert.ok(B.store.gfEstimate.uncertaintyRange, 'the band is still computed');
+        assert.deepEqual(Object.keys(els).filter((k) => /uncertaint/.test(k)), []);
+        net.main = porIceBody;
+        await B.fetchData();
+        assert.ok(B.store.gfEstimate?.efOnly);
+        assert.deepEqual(Object.keys(els).filter((k) => /uncertaint/.test(k)), []);
     });
 });
 

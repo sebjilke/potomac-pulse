@@ -14,16 +14,18 @@ import {
     data, gfEstimate, setGfEstimate,
     edwardsFerryData, waterTempC,
     gfDataReady, gfLearningData, gfHistory,
-    forecastAccuracyData, fetchSettled, dataSource
+    forecastAccuracyData, fetchSettled, dataSource, lastReading, lastFetchTime
 } from '../state/store.js';
 
 import { estimateGreatFalls, getPoRFromHoursAgo, getPoRRiseRate } from '../estimation/great-falls.js';
 import { estimateGFFromEdwardsFerry } from '../estimation/edwards-ferry.js';
 import { shouldShowDivergenceAdvisory, downgradeConfidence } from './divergence-advisory.js';
 import { shouldShowResidualAdvisory } from './residual-advisory.js';
-import { capView, applyCapView, ciRowText } from './cap-indicator.js';
+import { capView, applyCapView } from './cap-indicator.js';
 import { noticeView, applyNoticeView } from './estimate-notice.js';
 import { gfCardState } from './gf-card-state.js';
+import { estimateCardLabel } from './data-freshness.js';
+import { browserOnline } from '../data/fetch.js';
 import {
     roundForecastCfs, forecastTrend, forecastSourceLabel, forecastSourceLine, isRoundedForecastPoint
 } from './forecast-format.js';
@@ -37,8 +39,7 @@ import { emit } from '../state/event-bus.js';
 
 // v39.3 (A4a): write the inputs-panel cap row for the given estimate (null, EF-only, bound or not).
 // Pure view logic lives in cap-indicator.js; this only hands it the page element. Display only.
-// Returns the view so the 90% CI row can build its own text with ciRowText (order-independent) and so
-// renderNotice can put the cap sentence into the notice box.
+// Returns the view so renderNotice can put the cap sentence into the notice box.
 // v39.8: the cap sentence now lives in the one notice box (#gf-notice). With no estimate this call clears the
 // whole box; with an estimate it touches only the row and the box is set by renderNotice further down
 // (the Edwards Ferry-only branch clears it explicitly before it returns).
@@ -127,7 +128,7 @@ export function computeGFEstimate() {
 
 /**
  * Renders the main Great Falls "ESTIMATED NOW" section: computes the estimate, fills the
- * cfs/stage/trend/confidence/notice/inputs/CI/EF-crosscheck DOM nodes, updates the
+ * cfs/stage/trend/confidence/notice/inputs/EF-crosscheck DOM nodes, updates the
  * Learning-tab validation countdown, triggers the 48h forecast periods, and emits 'gf-estimate:rendered'.
  * Handles loading, ice-affected, EF-only, and no-history states. No-op if the GF DOM is not present.
  */
@@ -209,7 +210,13 @@ export function updateGreatFallsUI() {
         efTrendEl.style.color = "var(--accent-blue)";
         document.getElementById("gf-confidence").textContent = "Confidence: LOW (Edwards Ferry only)";
         // v32.2: Populate estimation inputs section for EF-only mode
-        document.getElementById("gf-input-por").textContent = "❄️ ice-affected";
+        // v39.18 (C2): name the iced gauge. The estimate object does not say which one is iced, so read it
+        // from the same data the estimate was just computed from.
+        const porIced = data["01638500"]?.iceAffected === true;
+        const lfIced = data["01646500"]?.iceAffected === true;
+        document.getElementById("gf-input-por").textContent =
+            porIced ? (lfIced ? "❄️ ice-affected (Little Falls too)" : "❄️ ice-affected")
+                    : "Not used: Little Falls is ice-affected";
         document.getElementById("gf-input-monocacy").textContent = "N/A";
         document.getElementById("gf-input-goose").textContent = "N/A";
         document.getElementById("gf-input-broadrun").textContent = "N/A";
@@ -218,7 +225,6 @@ export function updateGreatFallsUI() {
         document.getElementById("gf-input-travel-gf-lf").textContent = "N/A";
         document.getElementById("gf-input-flowbin").textContent = "N/A (Edwards Ferry only)";
         document.getElementById("gf-input-correction").textContent = "N/A (Edwards Ferry only)";
-        document.getElementById("gf-input-uncertainty").textContent = "N/A (Edwards Ferry only)";
         document.getElementById("gf-ef-crosscheck").style.display = 'none';
         clearNotice(); // v39.8: no advisory or cap sentence next to an Edwards Ferry-only number
         return;
@@ -226,7 +232,11 @@ export function updateGreatFallsUI() {
 
     // Update the label based on whether we have time-shifted data
     if (gfEstimate.useTimeShifted) {
-        document.getElementById("gf-estimate-label").textContent = "ESTIMATED NOW";
+        // v39.18 (S4): the label says so when the number rests on old readings or a saved copy (same rule as the header).
+        document.getElementById("gf-estimate-label").textContent = estimateCardLabel({
+            readingMs: lastReading?.ms ?? null, bodyMs: lastReading?.bodyMs ?? null,
+            fetchMs: lastFetchTime, now: Date.now(), online: browserOnline(), source: dataSource
+        });
         document.getElementById("gf-estimate-label").style.color = "var(--accent-green)";
     } else {
         document.getElementById("gf-estimate-label").textContent = "FORECAST (no history yet)";
@@ -284,14 +294,6 @@ export function updateGreatFallsUI() {
 
     document.getElementById("gf-input-correction").textContent =
         gfEstimate.inputs.correction === 0 ? "none yet" : (gfEstimate.inputs.correction > 0 ? "-" : "+") + Math.abs(Math.round(gfEstimate.inputs.correction)) + " cfs";
-
-    // Display 90% CI range
-    if (gfEstimate.uncertaintyRange) {
-        document.getElementById("gf-input-uncertainty").textContent = ciRowText(
-            `${gfEstimate.uncertaintyRange.lowCFS.toLocaleString()} – ${gfEstimate.uncertaintyRange.highCFS.toLocaleString()} cfs`, capV);
-    } else {
-        document.getElementById("gf-input-uncertainty").textContent = "--";
-    }
 
     // Display Edwards Ferry cross-check
     const efCrosscheck = document.getElementById("gf-ef-crosscheck");

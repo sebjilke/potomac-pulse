@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Potomac Pulse: Great Falls and Potomac River flow for paddlers</title>
     <meta name="description" content="Live Potomac River flow for paddlers: a Great Falls estimate from upstream USGS gauges, a 48 hour outlook, travel times and local creek levels.">
-    <meta name="app-version" content="v39.17">
+    <meta name="app-version" content="v39.18">
     <link rel="canonical" href="https://potomac-pulse.netlify.app/">
     <!-- Google Search Console ownership tag (added 2026-11-11). Removing it unverifies the site in Search Console. -->
     <meta name="google-site-verification" content="Io_lxJQ0_NmfkeJuOs3wMeW74CU_n4asPymhq4uTkKE" />
@@ -200,10 +200,6 @@
                                     <span id="gf-input-correction" style="color:var(--accent-purple);">± -- cfs</span>
                                 </div>
                                 <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.6rem;border-bottom:1px solid var(--border-default);">
-                                    <span style="color:var(--text-tertiary);">90% CI</span>
-                                    <span id="gf-input-uncertainty" style="color:var(--accent-amber);">--</span>
-                                </div>
-                                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.6rem;border-bottom:1px solid var(--border-default);">
                                     <span style="color:var(--text-tertiary);">Display cap (120% of Little Falls)</span>
                                     <span id="gf-input-ceiling" style="color:var(--text-tertiary);">--</span>
                                 </div>
@@ -310,7 +306,7 @@
                             <!-- (a) Time-shifting -->
                             <div style="margin-bottom:10px;padding:8px 10px;background:var(--bg-base);border-radius:6px;">
                                 <div style="font-size:0.65rem;color:var(--accent-blue);font-weight:600;margin-bottom:3px;">Time-shifting</div>
-                                The primary input is the Point of Rocks gauge, ~34 river miles upstream. Travel time depends on flow: roughly 5 hours at very high water and about 19 hours at typical flows, lengthening to ~50 hours in low water. We look back by that amount to find the reading that corresponds to Great Falls right now. If the river is currently rising or falling at Point of Rocks, the estimate adjusts for how much of that change has reached Great Falls.
+                                The primary input is the Point of Rocks gauge, ~34 river miles upstream. Travel time to Great Falls depends on flow: roughly 5 hours at very high water and about 19 hours at typical flows, lengthening to ~50 hours in low water. We look back by that amount to find the reading that corresponds to Great Falls right now. If the river is currently rising or falling at Point of Rocks, the estimate adjusts for how much of that change has reached Great Falls.
                             </div>
 
                             <!-- (b) Tributaries + blending -->
@@ -331,7 +327,7 @@
                             <div style="color:var(--text-muted);font-weight:600;margin-bottom:4px;font-size:0.6rem;">READING YOUR SCREEN</div>
                             <div style="color:var(--text-tertiary);margin-bottom:3px;"><b style="color:var(--accent-blue);">CFS</b> &mdash; cubic feet per second (volume of water flowing)</div>
                             <div style="color:var(--text-tertiary);margin-bottom:3px;"><b style="color:var(--accent-green);">Stage</b> &mdash; water height in feet on the Little Falls gauge scale</div>
-                            <div style="color:var(--text-tertiary);margin-bottom:5px;"><b style="color:var(--accent-amber);">Confidence</b> &mdash; <span style="color:var(--accent-green);">High</span> / <span style="color:var(--accent-amber);">Medium</span> / <span style="color:var(--accent-red);">Low</span> is the label shown with the estimate. It mostly reflects how complete the inputs are (tributary gauges reporting, upstream timing, Edwards Ferry agreeing). It also drops when the latest check against Little Falls was far off. It is not a measured error rate. In one event, the October 2026 flood, the typical (median) miss was about 9% at every level, and a few High readings were off by more than 25%.</div>
+                            <div style="color:var(--text-tertiary);margin-bottom:5px;"><b style="color:var(--accent-amber);">Confidence</b> &mdash; <span style="color:var(--accent-green);">High</span> / <span style="color:var(--accent-amber);">Medium</span> / <span style="color:var(--accent-red);">Low</span> is the label shown with the estimate. It mostly reflects how complete the inputs are (tributary gauges reporting, upstream timing, Edwards Ferry agreeing). It also drops one step after a check against Little Falls found the estimate at least 15% too low, until a later check no longer finds it clearly too low. It is not a measured error rate. In one event, the October 2026 flood, the typical (median) miss was about 9% at every level, and a few High readings were off by more than 25%.</div>
                         </div>
 
                         <!-- ═══════════════════════════════════════ -->
@@ -408,6 +404,7 @@
                                 <tr><td>Flood (~50k+ cfs)</td><td>~6 mph</td><td>~7 hrs</td></tr>
                             </table>
                             <div style="font-size:0.55rem;color:var(--text-muted);line-height:1.4;">
+                            These times are from Point of Rocks to Little Falls. Great Falls is reached about a quarter earlier.<br>
                             Based on USGS Circular 438 (Searcy, 1961), updated with modern 15-minute gauge data.
                             </div>
                         </details>
@@ -695,7 +692,7 @@
                 <img src="gs-logo.png" alt="GS" style="height:14px;opacity:0.6;" onerror="this.style.display='none'">
                 © 2026 <a id="gs-credit" href="https://www.americanwhitewater.org/" target="_blank" rel="noopener" title="Click me!" style="color:inherit;text-decoration:none;">Gordon Shumway</a>
             </span> • Licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a> •
-<a href="https://github.com/sebjilke/potomac-pulse" target="_blank" style="color:var(--accent-blue);">Open Source</a> • <span id="app-version-text" style="opacity:0.6;">v39.17</span>
+<a href="https://github.com/sebjilke/potomac-pulse" target="_blank" style="color:var(--accent-blue);">Open Source</a> • <span id="app-version-text" style="opacity:0.6;">v39.18</span>
         </footer>
     </div>
 

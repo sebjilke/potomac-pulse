@@ -220,7 +220,10 @@ export function updateUI() {
                 qe.classList.toggle('ice-affected', isIce);
                 if (isIce) {
                     if (d.iceLongTerm) {
-                        qe.title = 'Ice-affected >2 days: estimated from drainage ratio';
+                        // v39.18 (C1): the 7-day window has no valid reading. Say "estimated" only when the cell is.
+                        qe.title = d.estimated === true
+                            ? 'Ice-affected: no valid reading in the last 7 days. Estimated from drainage area.'
+                            : 'Ice-affected: no valid reading in the last 7 days.';
                     } else {
                         const daysAgo = d.lastValidTime ? ((Date.now() - d.lastValidTime) / (24*60*60*1000)).toFixed(1) : '?';
                         qe.title = `Ice-affected: last valid reading ${daysAgo} days ago`;
@@ -240,7 +243,9 @@ export function updateUI() {
                     te.title = "";
                 }
             }
-            if (tre) applyTrendToElement(tre, d?.trend, true); // Show magnitude in sidebar
+            // v39.18 (C9): "Next 24h" shows a trend only when the forecast has a 24 h point. The trend object itself is
+            // left as nws.js writes it, because the estimate's flow-state fallback also reads it (great-falls.js).
+            if (tre) applyTrendToElement(tre, d?.trend?.forecast24 ? d.trend : null, true); // Show magnitude in sidebar
         }
     }
 

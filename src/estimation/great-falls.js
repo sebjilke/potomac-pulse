@@ -4,7 +4,7 @@
 import {
     LF, TRAVEL_POR_GF_BASELINE,
     TRIB_FALLBACK, DECAY_CAP, EF_DISCREPANCY_MAX,
-    EMPIRICAL_CI_90, GF_OUTLIER_THRESHOLD, CEILING_RATIO
+    EMPIRICAL_CI_90, CEILING_RATIO
 } from '../model/constants.js';
 
 import {
@@ -100,27 +100,6 @@ export function computeUncertaintyBand(estimatedCFS, q05, q95) {
         lowCFS: Math.max(0, Math.round(estimatedCFS - q95)),
         highCFS: Math.round(estimatedCFS - q05)
     };
-}
-
-/**
- * DEAD CODE (no caller; pre-v39.0). Tests whether a residual error is a statistical outlier relative to a learned bin's error distribution.
- * The server's Check 5 is `classifyOutlier` in netlify/functions/shared/model.js (v39.0: EMA-centred, soft, not hard).
- * This copy is lifetime-mean-centred and encodes the retired hard-flag semantics - do not wire it to anything.
- * @param {number} errorCFS - The residual error to test, in cfs.
- * @param {{count: number, meanError: (number|undefined), sumErrorSq: number}} binData - Learned bin stats holding observation count, mean error (cfs), and sum of squared errors.
- * @returns {boolean} True if the error's z-score exceeds GF_OUTLIER_THRESHOLD; false when the bin has fewer than 10 observations or zero variance.
- */
-export function isGFOutlier(errorCFS, binData) {
-    if (!binData || binData.count < 10) return false;
-
-    const mean = binData.meanError || 0;
-    const variance = (binData.sumErrorSq / binData.count) - (mean * mean);
-    const stdDev = Math.sqrt(Math.max(0, variance));
-
-    if (stdDev === 0) return false;
-
-    const zScore = Math.abs((errorCFS - mean) / stdDev);
-    return zScore > GF_OUTLIER_THRESHOLD;
 }
 
 // ==================== PoR HISTORY LOOKUPS ====================

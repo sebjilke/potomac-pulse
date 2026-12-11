@@ -21,7 +21,6 @@ export const ROW_EF_ONLY = 'N/A (Edwards Ferry only)';
 export const ROW_NOT_ACTIVE = 'Not active';
 export const ROW_ACTIVE = 'Active';
 export const ROW_TIE = 'Active (changed it by under 1 cfs)';
-export const CI_SUFFIX = ' (around the capped value)';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const fin = (x) => typeof x === 'number' && Number.isFinite(x);
@@ -83,10 +82,10 @@ export function describeCap({ shownCFS, uncappedCFS, ceilingLimitCFS, lfCFS, lfR
  * Everything the page writes for the cap, for every case.
  * @param {(Object|null)} estimate - The gfEstimate object, or null when there is none (loading, no data).
  * @param {number} nowMs - Current time, ms.
- * @returns {{noteHidden: boolean, line: string, rowText: string, ciSuffix: string}}
+ * @returns {{noteHidden: boolean, line: string, rowText: string}}
  */
 export function capView(estimate, nowMs) {
-    const hidden = (rowText, ciSuffix = '') => ({ noteHidden: true, line: '', rowText, ciSuffix });
+    const hidden = (rowText) => ({ noteHidden: true, line: '', rowText });
     if (!estimate) return hidden(ROW_NONE);
     if (estimate.efOnly) return hidden(ROW_EF_ONLY);
     const inp = estimate.inputs;
@@ -95,27 +94,14 @@ export function capView(estimate, nowMs) {
         shownCFS: estimate.cfs, uncappedCFS: inp.uncappedCFS, ceilingLimitCFS: inp.ceilingLimitCFS,
         lfCFS: inp.lfCFS, lfReadMs: inp.lfReadMs ?? null, nowMs
     });
-    if (d.kind === 'tie') return hidden(d.rowText, CI_SUFFIX);
-    return { noteHidden: false, line: d.line, rowText: d.rowText, ciSuffix: CI_SUFFIX };
-}
-
-/**
- * Text for the 90% CI row: the base range text plus the cap mark when the cap is active. Pure, so
- * the result does not depend on when the cap view was rendered relative to the row.
- * @param {string} baseText - The range text, for example "9,000 – 12,000 cfs", or "--" / "N/A".
- * @param {{ciSuffix: string}} view - From capView.
- * @returns {string} The row text. Unchanged when there is no range to mark.
- */
-export function ciRowText(baseText, view) {
-    if (!view || !view.ciSuffix || !baseText || baseText === '--' || /^N\/A/.test(baseText)) return baseText;
-    return baseText + view.ciSuffix;
+    if (d.kind === 'tie') return hidden(d.rowText);
+    return { noteHidden: false, line: d.line, rowText: d.rowText };
 }
 
 /**
  * Writes the inputs-panel row of a view onto an element-like object (a real DOM node in the page, a plain
  * object in tests). v39.8: the cap sentence no longer has its own elements; it goes into the single notice box
- * (estimate-notice.js). Always sets the row, so no state survives from a previous render. The 90% CI row is not
- * written here: the page builds that text with ciRowText.
+ * (estimate-notice.js). Always sets the row, so no state survives from a previous render.
  * @param {Object} view - From capView.
  * @param {Object} els - { row }, optional.
  */

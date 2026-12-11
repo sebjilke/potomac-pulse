@@ -10,8 +10,8 @@ import { GAUGES, NOW } from './characterization/fixtures.mjs';
 import { applyGFCorrection } from '../src/model/shared-model.js';
 import { OLD_MIN, clock } from '../src/ui/data-freshness.js';
 import {
-    describeCap, capView, applyCapView, ciRowText, formatClock, CAP_LAG_CLAUSE,
-    CAP_HEADLINE, ROW_NONE, ROW_EF_ONLY, ROW_NOT_ACTIVE, ROW_ACTIVE, ROW_TIE, CI_SUFFIX
+    describeCap, capView, applyCapView, formatClock, CAP_LAG_CLAUSE,
+    CAP_HEADLINE, ROW_NONE, ROW_EF_ONLY, ROW_NOT_ACTIVE, ROW_ACTIVE, ROW_TIE
 } from '../src/ui/cap-indicator.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -94,7 +94,6 @@ describe('A4a end to end: a real bound fixture (por 13000, lf 9000)', () => {
             `Capped: the model estimates ${L(11999)} cfs. The cfs and ft shown are held at ${L(10800)} cfs, 120% of the latest Little Falls reading (${L(9000)} cfs at 14:40). `
             + 'The real flow may be above the number shown, especially on a rising river, where Little Falls responds later.');
         assert.equal(v.rowText, `Active (model said ${L(11999)} cfs)`);
-        assert.equal(v.ciSuffix, ' (around the capped value)');
     });
     it('an unbound real fixture hides the note and says Not active', () => {
         const u = frozen(() => runClient(fixture({ por: 13000, lf: 12000, lfH: 3.92, lfRead: LF_READ })));
@@ -102,7 +101,6 @@ describe('A4a end to end: a real bound fixture (por 13000, lf 9000)', () => {
         const v = capView(u, NOW_LOCAL);
         assert.equal(v.noteHidden, true);
         assert.equal(v.rowText, 'Not active');
-        assert.equal(v.ciSuffix, '');
     });
     it('a real EF-only estimate (LF ice-affected) has no cap and a hidden note (PA-10)', () => {
         const e = frozen(() => runClient(fixture({ por: 13000, lf: 9000, lfH: 3.6, lfIce: true })));
@@ -182,12 +180,11 @@ describe('A4a rounding ties and non-integer LF (PA-7), through the real helper',
         assert.equal(view.noteHidden, true);
         assert.equal(view.rowText, ROW_NOT_ACTIVE);
     });
-    it('just above (+0.4): binds, rounds to a tie; note hidden, row says so, CI still marked', () => {
+    it('just above (+0.4): binds, rounds to a tie; note hidden, row says so', () => {
         const { r, view } = viaHelper(13200.4, 11000);
         assert.equal(r.ceilingApplied, true);
         assert.equal(view.noteHidden, true);
         assert.equal(view.rowText, 'Active (changed it by under 1 cfs)');
-        assert.equal(view.ciSuffix, ' (around the capped value)');
         assert.equal(view.line, '');
     });
     it('one above (+1): the note shows with figures', () => {
@@ -225,7 +222,7 @@ describe('A4a missing or inconsistent figures (PA-7)', () => {
 
 describe('A4a reset in every branch and real assignments (PA-4, PA-6, PA-8)', () => {
     const mk = () => ({
-        row: { textContent: 'stale' }, ci: { textContent: '9,000 – 12,000 cfs' }
+        row: { textContent: 'stale' }
     });
     const bound = { cfs: 10800, inputs: { ceilingApplied: true, uncappedCFS: 11999, ceilingLimitCFS: 10800, lfCFS: 9000, lfReadMs: LF_READ } };
 
@@ -234,21 +231,6 @@ describe('A4a reset in every branch and real assignments (PA-4, PA-6, PA-8)', ()
         applyCapView(capView(bound, NOW_LOCAL), els);
         assert.ok(capView(bound, NOW_LOCAL).line.includes(L(11999)));
         assert.equal(els.row.textContent, `Active (model said ${L(11999)} cfs)`);
-        assert.equal(els.ci.textContent, '9,000 – 12,000 cfs', 'applyCapView no longer touches the CI row, so render order cannot change it');
-    });
-    it('ciRowText (PA-9, order-independent): the capped case gets the suffix, from a pure function', () => {
-        const range = `${L(9000)} – ${L(12000)} cfs`;
-        assert.equal(ciRowText(range, capView(bound, NOW_LOCAL)), `${range} (around the capped value)`);
-        const tie = { cfs: 13200, inputs: { ceilingApplied: true, uncappedCFS: 13200, ceilingLimitCFS: 13200, lfCFS: 11000, lfReadMs: LF_READ } };
-        assert.equal(ciRowText(range, capView(tie, NOW_LOCAL)), range + CI_SUFFIX, 'tie: note hidden but CI still marked');
-        assert.equal(ciRowText(range, capView({ cfs: 5000, inputs: { ceilingApplied: false } }, NOW_LOCAL)), range);
-        assert.equal(ciRowText(range, capView(null, NOW_LOCAL)), range);
-    });
-    it('ciRowText leaves a row with no range alone', () => {
-        const v = capView(bound, NOW_LOCAL);
-        assert.equal(ciRowText('--', v), '--');
-        assert.equal(ciRowText('N/A (Edwards Ferry only)', v), 'N/A (Edwards Ferry only)');
-        assert.equal(ciRowText('', v), '');
     });
     for (const [name, est, row] of [['loading or no estimate', null, ROW_NONE], ['EF only', { efOnly: true, cfs: 5000, inputs: {} }, ROW_EF_ONLY]]) {
         it(`${name}: after a bound render the view has no line and the row is reset`, () => {
@@ -271,7 +253,6 @@ describe('A4a reset in every branch and real assignments (PA-4, PA-6, PA-8)', ()
     });
     it('constants are what the tests above assume', () => {
         assert.equal(ROW_TIE, 'Active (changed it by under 1 cfs)');
-        assert.equal(CI_SUFFIX, ' (around the capped value)');
     });
 });
 
@@ -328,10 +309,6 @@ describe('A4a wiring in the page (source guard; the behaviour is tested above)',
         const between = body.slice(write, render).split('\n').slice(1)
             .filter((l) => l.trim() && !l.trim().startsWith('//')).join('\n').trim();
         assert.equal(between, 'const capV =', 'only the assignment may sit between the number write and the cap render');
-    });
-    it('the 90% CI row text is built with ciRowText from the cap view, so render order cannot drop the suffix', () => {
-        assert.ok(/getElementById\("gf-input-uncertainty"\)\.textContent = ciRowText\([\s\S]*?, capV\);/.test(body));
-        assert.ok(!/gf-input-uncertainty"\)\.textContent \+=/.test(body));
     });
     it('index.html has the notice box (hidden, no role) and the ceiling row; the old cap note is gone', () => {
         const html = read('index.html');

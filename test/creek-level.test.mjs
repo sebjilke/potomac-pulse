@@ -185,7 +185,8 @@ describe('banner when levels are unknown (re-audit item 1)', () => {
     });
     it('no active creek, some old or no data: exact text, grey tone', () => {
         assert.deepEqual(creekBanner(['below', 'old', 'old', 'below'], 4), { emoji: '⚪', text: 'No current reading at or above minimum · 2 with old readings. Levels for those creeks are unknown.', tone: 'unknown' });
-        assert.equal(creekBanner(['below', 'none', 'below', 'below'], 4).text, 'No current reading at or above minimum · 1 with no data. Levels for those creeks are unknown.');
+        assert.equal(creekBanner(['below', 'none', 'below', 'below'], 4).text, 'No current reading at or above minimum · 1 with no data. The level of that creek is unknown.');
+        assert.equal(creekBanner(['below', 'old', 'below', 'below'], 4).text, 'No current reading at or above minimum · 1 with old readings. The level of that creek is unknown.');
         assert.equal(creekBanner(['below', 'none', 'old', 'below'], 4).text, 'No current reading at or above minimum · 1 with old readings · 1 with no data. Levels for those creeks are unknown.');
     });
     it('all creeks old or no data: exact text', () => {

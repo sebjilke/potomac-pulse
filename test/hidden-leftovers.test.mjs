@@ -28,7 +28,9 @@ const REMOVED_IDS = [
     // replaced by the one notice box (#gf-notice)
     'gf-cap-note', 'gf-cap-headline', 'gf-cap-detail',
     'gf-divergence-advisory', 'gf-divergence-title', 'gf-divergence-body',
-    'gf-residual-advisory', 'gf-residual-title', 'gf-residual-body'
+    'gf-residual-advisory', 'gf-residual-title', 'gf-residual-body',
+    // the 90% CI row (v39.18, TODO A8)
+    'gf-input-uncertainty'
 ];
 // Ids that exist only at run time (created by JS into the graph SVG), so they are not in index.html.
 const RUNTIME_IDS = new Set([

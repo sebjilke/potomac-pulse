@@ -384,7 +384,7 @@ export async function fetchCreekData() {
 let earlyRefetchTimer = null;
 
 /** @returns {boolean} False only when the browser reports offline (true where navigator.onLine is unavailable). */
-function browserOnline() {
+export function browserOnline() {
     return typeof navigator === 'undefined' || navigator.onLine !== false;
 }
 
@@ -759,29 +759,4 @@ export function applyTrendToElement(el, trend, showMagnitude = false) {
     el.textContent = tData.icon + tData.magnitude;
     el.style.color = tData.color;
     el.style.fontWeight = "bold";
-}
-
-/**
- * Builds an HTML snippet summarizing an NWS forecast trend's 24h and 48h discharge values, or an "n/a" snippet if no NWS trend is available.
- * @param {Object} trend - The trend object; must have `source === "NWS"`, with optional `forecast24` and `forecast48` cfs values.
- * @param {number} current - The current value (unused in output; present for call-site signature compatibility).
- * @returns {string} An HTML string for the forecast tooltip/cell.
- */
-export function getTrendText(trend, current) {
-    if (!trend || trend.source !== "NWS") {
-        return `<span style="color:var(--text-tertiary);">n/a</span>`;
-    }
-
-    let html = `<b style="color:var(--accent-blue);">NWS Forecast</b><br>`;
-    if (trend.forecast24) {
-        html += `24h: ${Math.round(trend.forecast24).toLocaleString()} cfs<br>`;
-    } else {
-        html += `24h: n/a<br>`;
-    }
-    if (trend.forecast48) {
-        html += `48h: ${Math.round(trend.forecast48).toLocaleString()} cfs`;
-    } else {
-        html += `48h: n/a`;
-    }
-    return html;
 }

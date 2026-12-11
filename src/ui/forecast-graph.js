@@ -276,7 +276,7 @@ export function renderForecastGraph(periods, currentCFS, hasNWSForecast, history
 
         // Show label with history indicator
         const timeLabel = closest.isHistory
-            ? `${formatForecastTime(closest.time)} (observed)`
+            ? `${formatForecastTime(closest.time)} (earlier estimate)`
             : formatForecastTime(closest.time);
         document.getElementById('gf-tooltip-time').textContent = timeLabel;
         // v39.8: forecast FLOW is rounded like the cards; history and the Now point stay exact. Stage keeps two decimals.
