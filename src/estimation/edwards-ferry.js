@@ -64,7 +64,7 @@ export async function fetchEdwardsFerry() {
 }
 
 // Fetch water temperature from Point of Rocks for EF model cold adjustment
-// PoR is 15mi upstream of EF but on same mainstem, so temp is representative
+// PoR is ~18 river miles upstream of EF (12.7 mi straight line) on the same mainstem, so temp is representative
 /**
  * Fetches the latest Point of Rocks water temperature (°C) from USGS and stores it for EF model selection.
  * Calls setWaterTempC only when the reading passes the -5°C to 40°C sanity check; leaves waterTempC null on error.

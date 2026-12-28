@@ -197,7 +197,7 @@ export function shadowEstimateKalman(productionCFS) {
     let P_updated = P_predict;
 
     // Observation 1: LF actual (R = 2% of LF² — LF is the most reliable gauge)
-    // GF ≈ LF (they're close, ~10 river miles apart)
+    // GF ≈ LF (they are close, ~7-8 river miles apart, 7.5 mi straight line)
     const lfCFS = lf.q;
     const R_lf = (lfCFS * 0.02) ** 2;
     let K = P_updated / (P_updated + R_lf);  // Kalman gain
