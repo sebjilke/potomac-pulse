@@ -2,13 +2,13 @@
 
 Real-time Potomac River flow tracking and Great Falls water level predictions for paddlers.
 
-**Live Site**: Deployed on Netlify (auto-deploys from `main` branch)
+**Live Site**: [Potomac Pulse: Great Falls and Little Falls Potomac River levels](https://potomac-pulse.netlify.app/) (Netlify, auto-deploys from `main`)
 **Current Version**: v39.19 (December 2026)
 
 ## Quick Start
 
 ```bash
-npm install          # Install Supabase dependency
+npm ci               # Install the locked dependencies (package-lock.json is tracked since 2026-12-28)
 # Deploy: git push origin main (auto-deploys via Netlify)
 ```
 
