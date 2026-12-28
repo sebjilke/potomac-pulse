@@ -9,7 +9,7 @@ import { readAppVersion } from '../src/ui/app-version.js';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(resolve(root, p), 'utf8');
 const SITE = 'https://potomac-pulse.netlify.app/';
-const TITLE = 'Potomac Pulse: Great Falls and Potomac River flow for paddlers';
+const TITLE = 'Potomac Pulse: Great Falls, Little Falls and Potomac River levels';
 
 describe('robots.txt', () => {
     it('exists, names the sitemap and does not disallow the whole site', () => {
