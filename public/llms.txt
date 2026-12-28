@@ -1,0 +1,35 @@
+# Potomac Pulse
+
+> Free web app for paddlers on the Potomac River near Washington, DC. It estimates the current flow at Great Falls, which has no river gauge, from upstream USGS gauges, and shows a 48-hour outlook, travel times between the gauges, and the levels of local creeks.
+
+## What it shows
+
+- The Great Falls estimate now: flow in cubic feet per second (cfs) and the matching level in feet on the Little Falls gauge scale (USGS 01646500), with a confidence label (High, Medium or Low).
+- A 48-hour outlook for Great Falls. It is the National Weather Service forecast for Little Falls, shifted earlier by the travel time from Great Falls to Little Falls and corrected for the current gap between that forecast and the gauge. It is not an independent forecast.
+- Every gauge in the basin with its trend, and local creeks described as a multiple of their minimum runnable flow.
+
+## How the estimate works
+
+- It starts from the Point of Rocks gauge (USGS 01638500), about 34 river miles above Great Falls, and looks back by the flow-dependent travel time: about 19 hours at typical flows, from about 5 hours in a flood to about 50 hours in very low water.
+- It adds the creeks that join on the way: Monocacy River, Goose Creek, Broad Run and Seneca Creek.
+- It blends in the Edwards Ferry gauge (USGS 01644148, about 16 river miles above the falls), which measures level only. Its weight is up to 40% at high flows and almost none at low flows.
+- A server checks earlier estimates against Little Falls once that water arrives and learns a correction by flow level and direction. The shown estimate is capped at 120% of the latest Little Falls reading.
+
+## Why a single gauge can mislead
+
+- Little Falls, about 8 river miles below Great Falls, shows water that passed the falls hours earlier: about 6 hours at typical flows, under 2 hours in a flood, up to 17 hours in very low water.
+- Edwards Ferry shows water that has not reached the falls yet, and it measures only the water level, so its flow has to be estimated. That estimate is rough, and below about 6,000 cfs it makes a Great Falls estimate worse, not better.
+
+## Limits
+
+- It is an estimate, not a measurement. Do not use it for life-safety decisions.
+- Local storms between the gauges show only once that water reaches a gauge.
+
+## Links
+
+- [Potomac Pulse app](https://potomac-pulse.netlify.app/)
+- [Source code on GitHub](https://github.com/sebjilke/potomac-pulse) (license CC BY-NC 4.0)
+- [Technical appendix: methods, equations, validation](https://github.com/sebjilke/potomac-pulse/blob/main/src/assets/tech-appendix.md)
+- [Version history](https://github.com/sebjilke/potomac-pulse/blob/main/src/assets/CHANGELOG.md)
+
+Data: USGS water data (15-minute readings) and National Weather Service river forecasts.

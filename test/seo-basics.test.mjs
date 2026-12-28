@@ -29,6 +29,20 @@ describe('robots.txt disallow list', () => {
     });
 });
 
+describe('llms.txt (v39.20)', () => {
+    const t = () => read('public/llms.txt');
+    it('exists, starts with the app name and a one-line summary, and links the canonical URL', () => {
+        assert.ok(existsSync(resolve(root, 'public/llms.txt')));
+        assert.ok(t().startsWith('# Potomac Pulse\n\n> '));
+        assert.ok(t().includes(`(${SITE})`));
+    });
+    it('carries no version number (it would go stale every release)', () => assert.ok(!/\bv\d+\.\d+/.test(t())));
+    it('states the Edwards Ferry distance as the appendix does', () => {
+        assert.ok(t().includes('about 16 river miles above the falls'));
+        assert.ok(!read('src/assets/tech-appendix.md').includes('~2-3 miles upstream of Great Falls'));
+    });
+});
+
 describe('sitemap.xml', () => {
     it('is well formed and lists exactly the canonical URL', () => {
         assert.ok(existsSync(resolve(root, 'public/sitemap.xml')));
@@ -88,9 +102,9 @@ describe('index.html head', () => {
 });
 
 describe('service worker config', () => {
-    it('vite.config.js denies the navigation fallback for robots.txt and sitemap.xml', () => {
+    it('vite.config.js denies the navigation fallback for robots.txt, sitemap.xml and llms.txt', () => {
         const v = read('vite.config.js');
-        assert.match(v, /navigateFallbackDenylist:\s*\[[^\]]*robots[^\]]*sitemap[^\]]*\]/);
+        assert.match(v, /navigateFallbackDenylist:\s*\[[^\]]*robots[^\]]*sitemap[^\]]*llms[^\]]*\]/);
     });
 });
 
