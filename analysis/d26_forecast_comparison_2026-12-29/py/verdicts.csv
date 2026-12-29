@@ -1,0 +1,11 @@
+rule,h,verdict,numbers,verdict_Y2,verdict_Y3,flips
+1:P,6,KEEP,"D=6.0244 lo=3.0867 hi=9.4254 | rising: maeX-maeF0=10.4064 mseX=-18.8604 mseF0=0.3882 | b5hi=9.8259 | no_rise hi=7.0766,10.3459,10.2662,8.9105",KEEP,KEEP,no
+1:P,12,KEEP,"D=10.7266 lo=6.0993 hi=15.8362 | rising: maeX-maeF0=16.1086 mseX=-26.1770 mseF0=-1.1136 | b5hi=16.5484 | no_rise hi=13.4227,17.4194,17.2545,14.6108",KEEP,KEEP,no
+1:P,24,KEEP,"D=18.6410 lo=11.6584 hi=25.9995 | rising: maeX-maeF0=25.0442 mseX=-36.0615 mseF0=-5.7376 | b5hi=27.2732 | no_rise hi=24.9812,28.3797,28.0489,23.7563",KEEP,KEEP,no
+1:E,6,KEEP,"D=3.3222 lo=1.0059 hi=6.4127 | rising: maeX-maeF0=7.9065 mseX=-13.4747 mseF0=0.3882 | b5hi=6.6180 | no_rise hi=3.2392,7.1308,6.9566,6.3982",KEEP,KEEP,no
+1:E,12,KEEP,"D=7.3320 lo=3.2957 hi=11.8041 | rising: maeX-maeF0=12.9771 mseX=-21.6584 mseF0=-1.1136 | b5hi=12.3925 | no_rise hi=9.6317,13.2821,12.7584,10.6017",KEEP,KEEP,no
+1:E,24,KEEP,"D=15.2282 lo=8.1608 hi=22.3849 | rising: maeX-maeF0=21.4716 mseX=-32.2852 mseF0=-5.7376 | b5hi=23.4916 | no_rise hi=21.1156,24.7363,23.8438,20.1311",KEEP,KEEP,no
+2:F0-p0@a3p,all,UNCLEAR,"h6 n=139 D=-0.3481 [-1.5548,0.9917]; h12 n=139 D=-0.2122 [-1.6597,1.1402]; h24 n=139 D=-0.6120 [-1.9950,0.6583]; h48 n=139 D=-1.3811 [-2.1742,-0.4842]",UNCLEAR,UNCLEAR,no
+3:F0-t,all,NOT_RECOMMENDED,Y2 h6 hi=0.9205; Y2 h12 hi=0.8685; Y2 h24 hi=0.2450; Y2 h48 hi=0.3453; Y3 h6 hi=1.0636; Y3 h12 hi=1.0121; Y3 h24 hi=1.0670; Y3 h48 hi=0.8443,n/a,n/a,n/a
+4:A3r,48,REPORTED,backed n=585 maeF0=16.1383; held n=179 maeF0=19.5348; backed_age0-12 n=442 maeF0=15.9525; backed_age12-24 n=143 maeF0=16.7127; backed_age24-36 n=0 maeF0=NA; backed_age36-48 n=0 maeF0=NA; backed_age48+ n=0 maeF0=NA; held_age0-12 n=3 maeF0=44.5089; held_age12-24 n=163 maeF0=18.7170; held_age24-36 n=13 maeF0=24.0247; held_age36-48 n=0 maeF0=NA; held_age48+ n=0 maeF0=NA,n/a,n/a,n/a
+5:R@inside,"6,12",UNCLEAR,"h6 n=703 D=2.3689 [-0.5993,6.6141]; h12 n=390 D=7.5524 [1.5516,15.0397]",UNCLEAR,UNCLEAR,no
