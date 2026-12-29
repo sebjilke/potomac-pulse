@@ -24,7 +24,7 @@ const {
 
 const {
     getObs, getObsRaw, getObsRows,
-    upsertObs, insertObs, deleteObs, deleteObsById
+    upsertObs, insertObs, deleteObs, deleteObsById, claimObsById
 } = require('./shared/observations');
 
 // v39.11: adapter for USGS's new service (turns its rows into the old service's structure).
@@ -2119,7 +2119,7 @@ async function updateRunHealth(client) {
 }
 
 /**
- * Validates due pending 48h forecast predictions against actual LF. A row is due at `targetTime + GF→LF travel` when it carries the travel offset (`travelApplied`, the NWS-LF path) and at `targetTime` when it does not (the PoR/extrapolation fallbacks) — v37.16; before that every row was scored at `targetTime`, ignoring the travel term. Rows are processed in ripeness order; a row with an unparseable `targetTime` is deleted rather than scored; rows older than `FORECAST_STALE_MAX_AGE_HRS` (90h) are swept. For each due row it updates per-horizon forecast metadata scoring the model plus the persistence baseline (the two NWS baselines were retired in v37.16 — on the model's own clock they are the model plus a constant; their existing counters remain untouched as an audit trail), then deletes the validated row.
+ * Validates due pending 48h forecast predictions against actual LF. A row is due at `targetTime + GF→LF travel` when it carries the travel offset (`travelApplied`, the NWS-LF path) and at `targetTime` when it does not (the PoR/extrapolation fallbacks) — v37.16; before that every row was scored at `targetTime`, ignoring the travel term. Rows are processed in ripeness order; a row with an unparseable `targetTime` is deleted rather than scored; rows older than `FORECAST_STALE_MAX_AGE_HRS` (90h) are swept. For each due row it updates per-horizon forecast metadata scoring the model plus the persistence baseline (the two NWS baselines were retired in v37.16 — on the model's own clock they are the model plus a constant; their existing counters remain untouched as an audit trail), claims each due row first (v39.25: deletes it with `claimObsById` and scores it only if that delete removed it); a failed claim, metadata read or metadata upsert is not counted.
  * @param {Object} client - Supabase client.
  * @param {{data: Object, gauges: Object}} usgsData - Parsed USGS data/gauge map; requires LF discharge within [500, 500000] cfs to validate a row.
  * @returns {Promise<{validated: number, cleaned: number}>} Counts of forecast predictions validated and stale rows cleaned.
@@ -2251,10 +2251,33 @@ async function validateForecastPredictions(client, usgsData) {
         const errorCFS = predictedCFS - actualCFS;
         const errorPercent = Math.abs(errorCFS / actualCFS) * 100;
 
+        // v39.25 (TODO 26, A3q): claim the row BEFORE any scoring write, the C12 pattern of the nowcast.
+        // Through v39.24 the running totals were written first and the row deleted after, so a failed delete
+        // let the next tick count the same forecast again (A3q), and two overlapping runs could both count it
+        // (26). Now only the run whose delete actually removed the row scores it. A claim error leaves the row
+        // for the next tick; zero rows back means another run has it. If scoring fails after the claim, that
+        // one observation is lost, never counted twice.
+        const { data: claimed, error: claimErr } = await claimObsById(client, pred.id);
+        if (claimErr) {
+            console.error(`❌ Forecast CLAIM failed for ${pred.id}:`, claimErr.message, claimErr.code, claimErr.details);
+            continue;
+        }
+        if (!claimed || claimed.length === 0) {
+            console.log(`↩️ Forecast ${pred.id} already claimed by another run — skipping`);
+            continue;
+        }
+
         console.log(`📈 Validating ${horizonKey} forecast: predicted=${predictedCFS} cfs, actual=${actualCFS} cfs, error=${errorPercent.toFixed(1)}%`);
 
-        // Update metadata for this horizon
-        const metaData = await getObs(client, 'gf_forecast_metadata', horizonKey) || { validations: 0, sumAbsErrorPercent: 0 };
+        // Update metadata for this horizon. v39.25: a read ERROR must not reset the running totals (getObs
+        // turns any error into null, and the old `|| { validations: 0 }` then upserted zeros over the horizon's
+        // history; the same defect v37.20 fixed for the nowcast bins). No row yet (PGRST116) starts the horizon.
+        const { data: metaRow, error: metaReadErr } = await getObsRaw(client, 'gf_forecast_metadata', horizonKey);
+        if (metaReadErr && metaReadErr.code !== 'PGRST116') {
+            console.error(`❌ Forecast metadata READ failed for ${horizonKey} (row ${pred.id} claimed, not counted):`, metaReadErr.message, metaReadErr.code);
+            continue;
+        }
+        const metaData = metaRow?.data || { validations: 0, sumAbsErrorPercent: 0 };
         metaData.validations += 1;
         metaData.sumAbsErrorPercent = (metaData.sumAbsErrorPercent || 0) + errorPercent;
         metaData.avgErrorPercent = metaData.sumAbsErrorPercent / metaData.validations;
@@ -2280,15 +2303,10 @@ async function validateForecastPredictions(client, usgsData) {
         const { error: fcastMetaErr } = await upsertObs(client, 'gf_forecast_metadata', horizonKey, metaData);
 
         if (fcastMetaErr) {
-            console.error('❌ Forecast metadata upsert FAILED:', fcastMetaErr.message, fcastMetaErr.code, fcastMetaErr.details);
+            console.error(`❌ Forecast metadata upsert FAILED (row ${pred.id} claimed, not counted):`, fcastMetaErr.message, fcastMetaErr.code, fcastMetaErr.details);
+            continue;
         }
-
-        // Delete the validated prediction
-        const { error: delErr } = await deleteObsById(client, pred.id);
-        if (delErr) {
-            console.error('❌ Forecast prediction delete FAILED:', delErr.message, delErr.code, delErr.details);
-            continue; // skip validated++ to prevent double-counting
-        }
+        // (The row was already claimed, i.e. deleted, above; no second delete.)
         validated++;
     }
 
@@ -2360,7 +2378,7 @@ async function updateLfResidualAdvisory(client, { runStartMs, pairs, lfCFS }) {
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
 
 // Hand-maintained. The `commit` field on every row is the safety net if this goes stale.
-const SERVER_VERSION = 'v39.16';
+const SERVER_VERSION = 'v39.25';
 const LOG_SCHEMA = 3;
 const OBS_TABLE = 'potomac_observations';
 // Retention in days, by type. Only these four types are ever pruned. log_health is never pruned.

@@ -145,8 +145,8 @@ async function deleteObsById(client, id) {
 // C12 idempotency claim: delete-by-id AND return the deleted id(s) so the caller can verify it
 // actually removed the row before acting (0 rows back == already claimed by another run). Kept
 // DISTINCT from deleteObsById — the `.select('id')` is load-bearing. Returns `{ data, error }`.
-// (Defined for completeness; this slice does NOT apply it — the C12 site lives inside
-// validatePendingPredictions, which is out of scope.)
+// Used by the forecast scorer since v39.25 (validateForecastPredictions); the nowcast's C12 claim in
+// validatePendingPredictions is written inline.
 /**
  * C12 idempotency claim: deletes a row by `id` and returns the deleted id(s) so the caller can confirm the delete won the race (0 rows back = already claimed).
  * @param {Object} client - Supabase client.

@@ -33,26 +33,45 @@ function usgs(qOverride) {
     };
 }
 
-// Minimal Supabase double covering the four access shapes validateForecastPredictions uses:
-// getObsRows (select→eq→order), getObs (select→eq→eq→single), upsertObs, deleteObsById.
-function mockClient({ pending, captures }) {
+// Minimal Supabase double covering the access shapes validateForecastPredictions uses: getObsRows
+// (select→eq→order→limit), getObsRaw / getObs (select→eq→eq→single), upsertObs, deleteObsById (delete→eq) and,
+// since v39.25, claimObsById (delete→eq→select): a claim returns the deleted rows. Claims and plain deletes are
+// recorded apart, every write goes into an ordered op log. Modes: claim 'ok' (default, returns [{id}]),
+// 'empty' (another run already took it), 'error' (also fails plain deletes); metaRead 'none' (default, no
+// row yet: PGRST116) or 'error'; upsertError.
+function mockClient({ pending, captures, claim = 'ok', metaRead = 'none', upsertError = false }) {
+    captures.claims ??= []; captures.ops ??= [];
     return {
         from() {
-            const q = { op: 'select' };
+            const q = { op: 'select', eqs: [], sel: false };
             const builder = {
-                select() { return builder; },
-                eq() { return builder; },
+                select() { if (q.op === 'delete') q.sel = true; return builder; },
+                eq(k, v) { q.eqs.push([k, v]); return builder; },
                 // getObsRows chains .order(...).limit(...), so order must stay chainable.
                 order() { return builder; },
                 limit() { return Promise.resolve({ data: pending, error: null }); },
-                single() { return Promise.resolve({ data: null, error: { code: 'PGRST116' } }); },
-                upsert(row) { captures.upserts.push(row); return Promise.resolve({ error: null }); },
+                single() {
+                    captures.ops.push('metaRead');
+                    if (metaRead === 'error') return Promise.resolve({ data: null, error: { code: '08006', message: 'connection' } });
+                    return Promise.resolve({ data: null, error: { code: 'PGRST116' } });
+                },
+                upsert(row) {
+                    captures.ops.push('upsert'); captures.upserts.push(row);
+                    return Promise.resolve({ error: upsertError ? { message: 'upsert failed' } : null });
+                },
                 insert(row) { captures.inserts.push(row); return Promise.resolve({ error: null }); },
                 delete() { q.op = 'delete'; return builder; },
                 then(resolve, reject) {
                     if (q.op === 'delete') {
-                        captures.deletes.push(true);
-                        return Promise.resolve({ error: null }).then(resolve, reject);
+                        const id = (q.eqs.find(([k]) => k === 'id') || [])[1];
+                        if (q.sel) {
+                            captures.ops.push('claim'); captures.claims.push(id);
+                            const r = claim === 'error' ? { data: null, error: { message: 'claim failed' } }
+                                : claim === 'empty' ? { data: [], error: null } : { data: [{ id }], error: null };
+                            return Promise.resolve(r).then(resolve, reject);
+                        }
+                        captures.ops.push('delete'); captures.deletes.push(true);
+                        return Promise.resolve({ error: claim === 'error' ? { message: 'delete failed' } : null }).then(resolve, reject);
                     }
                     return Promise.resolve({ data: null, error: null }).then(resolve, reject);
                 },
@@ -110,7 +129,8 @@ describe('forecast validation clock (v37.16)', () => {
         const res = await validateForecastPredictions(client, usgs());
 
         assert.equal(res.validated, 1);
-        assert.equal(captures.deletes.length, 1, 'validated row is claimed by deletion');
+        assert.equal(captures.claims.length, 1, 'validated row is claimed by deletion (v39.25: claimObsById)');
+        assert.equal(captures.deletes.length, 0, 'no second, plain delete');
         const meta = captures.upserts.find(u => u.observation_type === 'gf_forecast_metadata');
         assert.ok(meta, 'metadata row must be written');
         assert.equal(meta.gauge_id, '+24h');
@@ -264,5 +284,57 @@ describe('forecast validation clock (v37.16)', () => {
         // Guards against a fourth GF→LF travel number appearing in the codebase.
         const mult = getFlowMultiplier(LF_CFS);
         assert.equal(TRAVEL_HRS, TRAVEL_GF_LF_BASELINE * mult);
+    });
+});
+
+// v39.25 (TODO 26, A3q): claim before scoring. Plan analysis/v39.25-26-scorer-claim-and-travel-plan-2026-12-29.md.
+describe('forecast scorer claims each row before scoring (v39.25)', () => {
+    const ripe = () => forecastRow({}, { targetTime: new Date(Date.now() - (TRAVEL_HRS + 1) * HOUR).toISOString() });
+    const metaUpserts = (c) => c.upserts.filter(u => u.observation_type === 'gf_forecast_metadata');
+    it('a claim that returns no row (another run has it) scores nothing', async () => {
+        const c = freshCaptures();
+        const res = await validateForecastPredictions(mockClient({ pending: [ripe()], captures: c, claim: 'empty' }), usgs());
+        assert.equal(res.validated, 0);
+        assert.equal(metaUpserts(c).length, 0);
+    });
+    it('a claim error scores nothing and leaves the row (no plain delete either)', async () => {
+        const c = freshCaptures();
+        const res = await validateForecastPredictions(mockClient({ pending: [ripe()], captures: c, claim: 'error' }), usgs());
+        assert.equal(res.validated, 0);
+        assert.equal(metaUpserts(c).length, 0);
+        assert.equal(c.deletes.length, 0);
+    });
+    it('normal case: one claim, then the metadata read, then one upsert, counted once', async () => {
+        const c = freshCaptures();
+        const res = await validateForecastPredictions(mockClient({ pending: [ripe()], captures: c }), usgs());
+        assert.equal(res.validated, 1);
+        assert.deepEqual(c.ops, ['claim', 'metaRead', 'upsert']);
+    });
+    it('A3q: a run whose claim fails and the next run whose claim works count the forecast once in total', async () => {
+        const row = ripe();
+        const c1 = freshCaptures(), c2 = freshCaptures();
+        const r1 = await validateForecastPredictions(mockClient({ pending: [row], captures: c1, claim: 'error' }), usgs());
+        const r2 = await validateForecastPredictions(mockClient({ pending: [row], captures: c2 }), usgs());
+        assert.equal(r1.validated + r2.validated, 1);
+        assert.equal(metaUpserts(c1).length + metaUpserts(c2).length, 1);
+    });
+    it('26: two overlapping runs over the same row count it once (the second claim gets no row)', async () => {
+        const row = ripe();
+        const c1 = freshCaptures(), c2 = freshCaptures();
+        const r1 = await validateForecastPredictions(mockClient({ pending: [row], captures: c1 }), usgs());
+        const r2 = await validateForecastPredictions(mockClient({ pending: [row], captures: c2, claim: 'empty' }), usgs());
+        assert.equal(r1.validated + r2.validated, 1);
+        assert.equal(metaUpserts(c1).length + metaUpserts(c2).length, 1);
+    });
+    it('a metadata READ error does not reset the running totals: no upsert, not counted', async () => {
+        const c = freshCaptures();
+        const res = await validateForecastPredictions(mockClient({ pending: [ripe()], captures: c, metaRead: 'error' }), usgs());
+        assert.equal(res.validated, 0);
+        assert.equal(metaUpserts(c).length, 0);
+    });
+    it('a failed metadata upsert is not counted', async () => {
+        const c = freshCaptures();
+        const res = await validateForecastPredictions(mockClient({ pending: [ripe()], captures: c, upsertError: true }), usgs());
+        assert.equal(res.validated, 0);
     });
 });

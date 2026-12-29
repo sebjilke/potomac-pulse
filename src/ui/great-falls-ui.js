@@ -345,7 +345,7 @@ export function updateGreatFallsUI() {
  * (offset by GF→LF travel time, additive-bias-corrected) with PoR-forecast
  * and linear-extrapolation fallbacks, renders the period cards into #gf-forecast-periods, draws the
  * interactive forecast graph, stores forecast predictions, and wires per-card click handlers.
- * @param {object} gfEst - The current GF estimate (uses cfs, stage, forecastCFS, inputs.travelPoRtoGF).
+ * @param {object} gfEst - The current GF estimate (uses cfs, stage, forecastCFS, inputs.travelPoRtoGF, and since v39.26 inputs.travelGFtoLF for the read-ahead).
  */
 export function updateForecastPeriods(gfEst) {
     const container = document.getElementById("gf-forecast-periods");
@@ -431,7 +431,15 @@ export function updateForecastPeriods(gfEst) {
             }
         }
 
-        const gfToLfTravel = TRAVEL_GF_LF_BASELINE * getFlowMultiplier(currentCFS).mult;
+        // v39.26 (TODO 24): the forecast reads the Little Falls series one GF→LF travel time ahead. It now uses the
+        // travel time the card and header already show (gfEst.inputs.travelGFtoLF: iterated, with the rising-river
+        // reduction), so there is one GF→LF number on the screen. Through v39.25 it computed its own from the
+        // estimate. Fallback to that formula when the shown value is missing or not a positive number (the
+        // Edwards Ferry-only ice path has none).
+        const shownTravel = gfEst.inputs?.travelGFtoLF;
+        const gfToLfTravel = (Number.isFinite(shownTravel) && shownTravel > 0)
+            ? shownTravel
+            : TRAVEL_GF_LF_BASELINE * getFlowMultiplier(currentCFS).mult;
 
         /**
          * Estimates the GF-equivalent cfs at a target GF hours-ahead by reading the NWS LF forecast at

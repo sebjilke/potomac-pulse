@@ -553,3 +553,33 @@ describe('v39.23: an Edwards Ferry forecast has no effect on the forecast', () =
         assert.equal(el('gf-forecast-source').title, 'National Weather Service forecast (arrival time varies with flow)');
     });
 });
+
+// v39.26 (TODO 24): the forecast uses the GF→LF travel time the card shows (gfEst.inputs.travelGFtoLF).
+describe('v39.26: the forecast reads Little Falls one shown travel time ahead', () => {
+    // Little Falls rises 100 cfs per hour from 2,000 cfs at hour 0, so the value read tells the read-ahead hour.
+    const lfRamp = () => ({ data: Array.from({ length: 100 }, (_, i) => ({ validTime: iso(Date.now() + (i - 4) * 3600000), primary: 3, secondary: (2000 + 100 * (i - 4)) / 1000 })) });
+    const run = async (inputs) => {
+        posts.length = 0; B.store.setLastForecastPredictionTime(0);
+        B.store.edwardsFerryData.current = { stage: 5.2, time: new Date() };
+        B.store.setData({ [LF]: { q: 2000, forecast: lfRamp() }, [POR]: { q: 1800, forecast: lfRamp() } });
+        B.updateForecastPeriods({ cfs: 2000, stage: 3, forecastCFS: 2000, inputs });
+        await tickN();
+        return posts.length ? posts[0].body.forecasts : [];
+    };
+    const readAhead = (f) => f.map((x) => (x.predictedCFS - 2000) / 100 - x.horizon); // hours past the target
+    it('shown travel 2 h: the series is read at h + 2', async () => {
+        const f = await run({ travelPoRtoGF: 8, travelGFtoLF: 2 });
+        assert.equal(f.length, 4);
+        for (const d of readAhead(f)) assert.ok(Math.abs(d - 2) < 0.02, `read-ahead ${d}`);
+        for (const x of f) assert.equal(x.travelApplied, true);
+    });
+    it('missing, null, NaN, 0 or negative: falls back to the old formula (about 11 h at 2,000 cfs, far from 2 h)', async () => {
+        const old = 6.5 * (4139 * Math.pow(2000, -0.5963) / 25.8);
+        assert.ok(old > 9, `old formula ${old}`);
+        for (const v of [undefined, null, NaN, 0, -3]) {
+            const f = await run(v === undefined ? { travelPoRtoGF: 8 } : { travelPoRtoGF: 8, travelGFtoLF: v });
+            assert.equal(f.length, 4, `posted for ${v}`);
+            for (const d of readAhead(f)) assert.ok(Math.abs(d - old) < 0.02, `travel ${v}: read-ahead ${d} vs ${old}`);
+        }
+    });
+});
