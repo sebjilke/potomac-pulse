@@ -4,7 +4,7 @@
 Session state is in `.claude/HANDOFF.md`; methodology provenance for shipped versions is the
 small set of cited docs in `analysis/` (see CLAUDE.md / README). Pick a tier, prioritize, go.
 
-*Last updated: 2026-12-29 (v39.23 shipped: the forecast's dead Edwards Ferry branch removed; v39.22 the Little Falls forecast is used whenever it arrives; v39.21 the forecast fallback described correctly in the appendix; v39.20 llms.txt and the Edwards Ferry distance in the appendix; v39.19 the search title; before that 2026-12-11, v39.18 shipped; the owner's open decisions were closed out one by one on 2026-12-10; the test counts are those of 2026-12-11) (current version: v39.23; 1765 tests, 1763 pass, 2 opt-in skips; 1755 at v39.18 and v39.19). Verified against live DB + git history, not memory.*
+*Last updated: 2026-12-29 (v39.24 shipped: a load guard for the service worker update race; v39.23 the forecast's dead Edwards Ferry branch removed; v39.22 the Little Falls forecast is used whenever it arrives; v39.21 the forecast fallback described correctly in the appendix; v39.20 llms.txt and the Edwards Ferry distance in the appendix; v39.19 the search title; before that 2026-12-11, v39.18 shipped; the owner's open decisions were closed out one by one on 2026-12-10; the test counts are those of 2026-12-11) (current version: v39.24; 1776 tests, 1773 pass, 3 opt-in skips; 1755 at v39.18 and v39.19). Verified against live DB + git history, not memory.*
 
 ---
 
@@ -371,6 +371,7 @@ Made on 2026-12-10. None blocks anything.
 
 ## Recently completed (reference)
 
+- **v39.24** (2026-12-29): load guard (`public/boot-guard.js`) for the service worker update race found in the v39.23 browser check (an empty page when the old page's bundle was deleted by the new worker and gone from the server); reloads once, at most every 5 minutes per tab, until the page has loaded. Plan `analysis/v39.24-load-guard-plan-2026-12-29.md` and its audit. Not verified live: the race itself (hard to time on purpose).
 - **v39.23** (2026-12-29): the forecast's dead Edwards Ferry branch removed (TODO A3o; MINOR, client only; no forecast value changes, identical on the 764 archived D26 hours). Plan `analysis/v39.23-remove-ef-forecast-branch-plan-2026-12-29.md` and its audit.
 - **v39.22** (2026-12-29): the forecast uses the Little Falls forecast whenever it arrives, also when the Point of Rocks forecast is missing (MINOR, client only); before, that case showed the rough projection and a false "No Weather Service forecast" line (found by the v39.21 verifier). Plan `analysis/v39.22-forecast-path-plan-2026-12-29.md` and its audit. In the normal case (both forecasts) identical before and after on the 764 archived D26 hours. Not seen on a real screen.
 - **v39.21** (2026-12-29): the forecast fallback described correctly in Technical Appendix 8.5 and 8.7 (MINOR, client only, text only); found by the D26 plan audit. The estimate, the forecast and the screen are unchanged.

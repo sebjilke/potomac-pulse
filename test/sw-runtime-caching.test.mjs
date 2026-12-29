@@ -218,3 +218,21 @@ describe('built dist/sw.js', () => {
         assert.equal(iGate, steps.length - 1, 'the built-worker check must be the last step');
     });
 });
+
+// v39.24: the load guard is the first script of the BUILT page and is precached (plan audit finding 3).
+describe('built output keeps the load guard first and precached (v39.24)', () => {
+    it('dist/index.html: the guard tag comes before the module script and the stylesheet; dist/sw.js precaches it', (t) => {
+        if (process.env.SW_DIST_TEST !== '1') return t.skip('set SW_DIST_TEST=1 after npm run build to check the built output');
+        assert.ok(existsSync(resolve(root, 'dist/boot-guard.js')), 'dist/boot-guard.js is absent');
+        const html = readFileSync(resolve(root, 'dist/index.html'), 'utf8');
+        const g = html.indexOf('<script src="/boot-guard.js"></script>');
+        const mod = html.search(/<script type="module"[^>]*src="\/assets\//);
+        const css = html.search(/<link rel="stylesheet"[^>]*href="\/assets\//);
+        assert.ok(g >= 0, 'guard tag present');
+        assert.ok(mod > g, 'module script after the guard');
+        assert.ok(css === -1 || css > g, 'stylesheet after the guard');
+        const first = html.match(/<script\b[^>]*>/);
+        assert.equal(first[0], '<script src="/boot-guard.js">', 'first script of the built page');
+        assert.match(readFileSync(resolve(root, 'dist/sw.js'), 'utf8'), /url:\s*"boot-guard\.js"/, 'precached');
+    });
+});
