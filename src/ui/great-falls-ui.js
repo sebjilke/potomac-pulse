@@ -362,7 +362,15 @@ export function updateForecastPeriods(gfEst) {
     const efForecast = efData?.forecast;
     const hasPoRForecast = porForecast?.data?.length > 0;
     const hasEFForecast = efForecast?.data?.length > 0;
-    const hasNWSForecast = hasPoRForecast;
+    const lfData = data['01646500'];
+    const lfForecast = lfData?.forecast;
+    const hasLFForecast = lfForecast?.data?.length > 0;
+    // v39.22: the Weather Service path opens when either series arrived. Through v39.21 it needed the Point of
+    // Rocks series, so a Little Falls forecast was thrown away when only the Point of Rocks request failed (the
+    // Little Falls path below reads no Point of Rocks value). A Little Falls series with no readable validTime
+    // does not open the path on its own (plan audit finding 2).
+    const lfUsable = hasLFForecast && lfForecast.data.some(p => Number.isFinite(new Date(p.validTime).getTime()));
+    const hasNWSForecast = hasPoRForecast || lfUsable;
 
     // Period 0: NOW
     periods.push({
@@ -378,7 +386,7 @@ export function updateForecastPeriods(gfEst) {
     const displayHours = [6, 12, 24, 48];
 
     if (hasNWSForecast) {
-        const porPoints = porForecast.data.map(p => {
+        const porPoints = (porForecast?.data || []).map(p => {
             const validTime = new Date(p.validTime);
             const hoursAhead = (validTime - now) / (1000 * 60 * 60);
             const cfs = (p.secondary || 0) * 1000;
@@ -413,9 +421,6 @@ export function updateForecastPeriods(gfEst) {
 
         // LF-constrained forecast with additive bias correction
         const currentPorCFS = porData?.q || currentCFS;
-        const lfData = data['01646500'];
-        const lfForecast = lfData?.forecast;
-        const hasLFForecast = lfForecast?.data?.length > 0;
         const observedLfCFS = lfData?.q || currentCFS;
 
         const lfPoints = hasLFForecast ? lfForecast.data.map(p => {

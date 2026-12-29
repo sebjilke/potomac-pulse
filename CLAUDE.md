@@ -124,9 +124,9 @@ GF-to-LF travel time (~6.5h baseline, flow-adjusted), applies additive bias corr
 current NWS LF forecast and actual observed LF). The code also holds a branch that blends an NWS EF
 forecast (same logistic weight as nowcast), but that branch never runs: Edwards Ferry (`01644148`) is
 not in `NWS_LIDS`, so no EF forecast is ever requested and the blend's weight is zero today (corrected
-2026-12-10; TODO A3o, to be decided with the D26 comparison). The whole NWS path runs only when a PoR forecast exists (`hasNWSForecast = hasPoRForecast`): inside
-it, a missing LF forecast falls back to the NWS PoR forecast; without a PoR forecast it uses linear
-extrapolation, even when an LF forecast exists (corrected 2026-12-29, v39.21).
+2026-12-10; TODO A3o, to be decided with the D26 comparison). The NWS path runs when either forecast arrived (`hasNWSForecast = hasPoRForecast || lfUsable`, v39.22;
+through v39.21 it needed the PoR forecast): the LF forecast is used whenever present; with only the PoR
+forecast it falls back to the NWS PoR forecast; with neither, linear extrapolation.
 
 **Validation**: Stored as `gf_forecast_pending` → validated when water arrives at LF, i.e. at
 `targetTime + GF→LF travel`, NOT at `targetTime` (v37.16 — through v37.15 the validator omitted the
@@ -149,7 +149,9 @@ implying skill.
 Client estimation: `src/estimation/great-falls.js`. Forecast UI: `src/ui/great-falls-ui.js`.
 NWS integration: `src/estimation/nws.js`. Learning UI: `src/ui/learning-ui.js`.
 
-## Current Model Parameters (v39.21)
+## Current Model Parameters (v39.22)
+
+- **The Little Falls forecast is used whenever it arrives (v39.22, client only; the estimate is unchanged)**: `updateForecastPeriods` opens the Weather Service path when either series arrived: `hasNWSForecast = hasPoRForecast || lfUsable`, where `lfUsable` needs a Little Falls series with at least one readable `validTime`; `porPoints` is built from `porForecast?.data || []`. Through v39.21 the path needed the Point of Rocks series, so when only that request failed the page showed the rough projection, the line "No Weather Service forecast" (false in that case) and posted nothing; now it shows and posts the normal Little Falls forecast (`source: 'NWS'`, `travelApplied: true`). The other cases are unchanged; in the normal case (both forecasts) the forecasts are byte-identical before and after on the 764 archived D26 hours (D26 harness rerun; the archive holds only that case, the PoR-only case rests on T2). Tests: `test/clean-screen-behaviour.test.mjs` T1 (fails on v39.21), T2, T4. Plan `analysis/v39.22-forecast-path-plan-2026-12-29.md` (version 2) and its audit. `SERVER_VERSION` stays v39.16. Not verified on a real screen (the case cannot be produced on the live site on demand).
 
 - **Forecast fallback described correctly (v39.21, client only, text only; the estimate, the forecast and the screen are unchanged)**: Technical Appendix 8.5 and 8.7 (and the "Forecast (48h)" paragraph above) now say what the code does: `updateForecastPeriods` takes the Weather Service path only when a Point of Rocks forecast exists (`hasNWSForecast = hasPoRForecast`); inside it, a missing Little Falls forecast falls back to the Point of Rocks forecast; without a Point of Rocks forecast it uses linear extrapolation even when a Little Falls forecast exists. Found by the plan audit of TODO D26 (`analysis/d26_forecast_comparison_2026-12-29/PLAN_AUDIT.md`, finding 6). `SERVER_VERSION` stays v39.16.
 

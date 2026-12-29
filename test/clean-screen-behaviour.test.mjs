@@ -492,3 +492,46 @@ describe('stage keeps two decimals so it cannot contradict the arrow (v39.8 re-a
     });
 });
 function roundedText(f) { const step = f < 1000 ? 10 : f < 5000 ? 50 : 100; return Math.round(f / step) * step + ' cfs'; }
+
+// v39.22: the Weather Service path opens when either series arrived (plan analysis/v39.22-forecast-path-plan-2026-12-29.md).
+describe('v39.22: the Little Falls forecast is used when the Point of Rocks forecast is missing', () => {
+    // Sloped series, different for the two gauges, so the two paths cannot give the same numbers by accident.
+    const sloped = (k0, slope, key = 'validTime') => ({ data: Array.from({ length: 100 }, (_, i) => (
+        { [key]: iso(Date.now() + (i - 4) * 3600000), primary: 5, secondary: k0 + slope * (i - 4) })) });
+    const run = async (d) => {
+        posts.length = 0; B.store.setLastForecastPredictionTime(0);
+        B.store.edwardsFerryData.current = { stage: 5.2, time: new Date() };
+        B.store.setData(d);
+        B.updateForecastPeriods(gfEst(10000));
+        await tickN();
+        return posts.length ? posts[0].body.forecasts : [];
+    };
+    it('T1: Little Falls only gives the same forecast as Little Falls plus Point of Rocks, labelled and posted as the Weather Service forecast', async () => {
+        const lfOnly = await run({ [LF]: { q: 10000, forecast: sloped(10, 0.05) }, [POR]: { q: 8000 } });
+        assert.equal(el('gf-forecast-source').textContent, 'Source: National Weather Service forecast');
+        assert.equal(lfOnly.length, 4);
+        for (const x of lfOnly) { assert.equal(x.source, 'NWS'); assert.equal(x.travelApplied, true); }
+        const both = await run({ [LF]: { q: 10000, forecast: sloped(10, 0.05) }, [POR]: { q: 8000, forecast: sloped(30, -0.1) } });
+        assert.equal(both.length, 4);
+        for (let i = 0; i < 4; i++) {
+            assert.equal(lfOnly[i].horizon, both[i].horizon);
+            assert.ok(Math.abs(lfOnly[i].predictedCFS - both[i].predictedCFS) <= 1, `+${both[i].horizon}h ${lfOnly[i].predictedCFS} vs ${both[i].predictedCFS}`);
+        }
+        const porOnly = await run({ [LF]: { q: 10000 }, [POR]: { q: 8000, forecast: sloped(30, -0.1) } });
+        assert.ok(porOnly.some((x, i) => Math.abs(x.predictedCFS - lfOnly[i].predictedCFS) > 1000), 'the two paths differ in this fixture');
+    });
+    it('T2: Point of Rocks only is unchanged: the Point of Rocks series at the target hour, no travel offset', async () => {
+        const f = await run({ [LF]: { q: 10000 }, [POR]: { q: 8000, forecast: sloped(30, -0.1) } });
+        assert.equal(f.length, 4);
+        for (const x of f) {
+            assert.equal(x.travelApplied, false);
+            const expect = (30 - 0.1 * x.horizon) * 1000;
+            assert.ok(Math.abs(x.predictedCFS - expect) <= 1, `+${x.horizon}h ${x.predictedCFS} vs ${expect}`);
+        }
+    });
+    it('T4: a Little Falls series with no readable validTime does not open the path: rough projection, nothing posted', async () => {
+        const f = await run({ [LF]: { q: 10000, forecast: sloped(10, 0.05, 'time') }, [POR]: { q: 8000 } });
+        assert.equal(el('gf-forecast-source').textContent, 'No Weather Service forecast. Rough projection.');
+        assert.equal(f.length, 0);
+    });
+});
