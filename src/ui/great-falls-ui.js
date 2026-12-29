@@ -3,16 +3,16 @@
 
 import {
     LF, TRAVEL_POR_GF_BASELINE, TRAVEL_GF_LF_BASELINE,
-    EF_MODEL, FORECAST_HORIZONS
+    FORECAST_HORIZONS
 } from '../model/constants.js';
 
 import {
-    getFlowMultiplier, estimateLFStage, getEFWeight
+    getFlowMultiplier, estimateLFStage
 } from '../model/shared-model.js';
 
 import {
     data, gfEstimate, setGfEstimate,
-    edwardsFerryData, waterTempC,
+    edwardsFerryData,
     gfDataReady, gfLearningData, gfHistory,
     forecastAccuracyData, fetchSettled, dataSource, lastReading, lastFetchTime
 } from '../state/store.js';
@@ -342,7 +342,7 @@ export function updateGreatFallsUI() {
 
 /**
  * Builds the 48h Great Falls forecast (6-hour intervals) and renders it. Uses the NWS LF forecast
- * (offset by GF→LF travel time, additive-bias-corrected, EF-blended when available) with PoR-forecast
+ * (offset by GF→LF travel time, additive-bias-corrected) with PoR-forecast
  * and linear-extrapolation fallbacks, renders the period cards into #gf-forecast-periods, draws the
  * interactive forecast graph, stores forecast predictions, and wires per-card click handlers.
  * @param {object} gfEst - The current GF estimate (uses cfs, stage, forecastCFS, inputs.travelPoRtoGF).
@@ -357,11 +357,8 @@ export function updateForecastPeriods(gfEst) {
 
     // Get NWS forecast data
     const porData = data['01638500'];
-    const efData = data['01644148'];
     const porForecast = porData?.forecast;
-    const efForecast = efData?.forecast;
     const hasPoRForecast = porForecast?.data?.length > 0;
-    const hasEFForecast = efForecast?.data?.length > 0;
     const lfData = data['01646500'];
     const lfForecast = lfData?.forecast;
     const hasLFForecast = lfForecast?.data?.length > 0;
@@ -393,18 +390,12 @@ export function updateForecastPeriods(gfEst) {
             return { hoursAhead, cfs };
         });
 
-        const efPoints = hasEFForecast ? efForecast.data.map(p => {
-            const validTime = new Date(p.validTime);
-            const hoursAhead = (validTime - now) / (1000 * 60 * 60);
-            return { hoursAhead, stage: p.primary };
-        }) : [];
-
         /**
          * Linearly interpolates a forecast field at a target hours-ahead, clamping to the nearest
          * endpoint when the target falls outside the available range.
          * @param {Array<{hoursAhead: number, [key: string]: number}>} points - Forecast points sorted by hoursAhead.
          * @param {number} targetHrs - Hours ahead to interpolate at.
-         * @param {string} [field='cfs'] - The numeric field to interpolate (e.g. 'cfs' or 'stage').
+         * @param {string} [field='cfs'] - The numeric field to interpolate (e.g. 'cfs').
          * @returns {number|null} The interpolated value, or null if no usable points exist.
          */
         const interpolateForecast = (points, targetHrs, field = 'cfs') => {
@@ -494,30 +485,12 @@ export function updateForecastPeriods(gfEst) {
         for (const targetHrs of calculateHours) {
             const futureTime = new Date(now.getTime() + targetHrs * 60 * 60 * 1000);
             const gfAtTime = getGFAtTime(targetHrs);
-            let porCFS = gfAtTime.cfs;
-
-            let efEstimate = null;
-            if (hasEFForecast) {
-                const efStage = interpolateForecast(efPoints, targetHrs, 'stage');
-                if (efStage && efStage >= EF_MODEL.minStage && efStage <= EF_MODEL.maxStage) {
-                    const coef = (waterTempC !== null && waterTempC <= EF_MODEL.coldMaxTemp)
-                        ? EF_MODEL.coldCoef : EF_MODEL.coef;
-                    const exp = (waterTempC !== null && waterTempC <= EF_MODEL.coldMaxTemp)
-                        ? EF_MODEL.coldExp : EF_MODEL.exp;
-                    efEstimate = coef * Math.pow(efStage, exp);
-                }
-            }
-
-            let forecastCFS;
-            if (efEstimate !== null) {
-                const efWeight = getEFWeight(porCFS);
-                forecastCFS = (1 - efWeight) * porCFS + efWeight * efEstimate;
-            } else {
-                forecastCFS = porCFS;
-            }
+            // v39.23 (TODO A3o): the Edwards Ferry blend that stood here never ran (no Edwards Ferry forecast is
+            // requested: 01644148 is not in NWS_LIDS) and was removed. The forecast is the Little Falls (or Point
+            // of Rocks) forecast alone.
+            const forecastCFS = gfAtTime.cfs;
 
             const forecastStage = estimateLFStage(forecastCFS);
-            const sourceLabel = 'NWS' + (efEstimate !== null ? '+EF' : '');
             const isDisplayPeriod = displayHours.includes(targetHrs);
 
             // v37.16: the two NWS baselines were retired. Once the model is scored on the GF clock
@@ -537,7 +510,7 @@ export function updateForecastPeriods(gfEst) {
                 cfs: Math.round(forecastCFS),
                 stage: forecastStage,
                 isCurrent: false,
-                source: sourceLabel,
+                source: 'NWS',
                 isDisplayPeriod: isDisplayPeriod,
                 travelApplied: gfAtTime.travelApplied,
                 persistenceCFS: persistenceCFS

@@ -144,7 +144,7 @@ describe('forecast cards: rounded text, exact stored values (C1, PA-12)', () => 
         await tickN();
         const html = cardsHtml();
         assert.ok(!html.includes('fp-source'), 'no per-card source span');
-        assert.ok(!/>\s*(NWS|NWS\+EF|extrapolated)\s*</.test(html));
+        assert.ok(!/>\s*(NWS|extrapolated)\s*</.test(html));
         assert.deepEqual(cardText(0), { stage: '6.43 ft', cfs: '10,812 cfs' });
         const six = cardText(6);
         assert.equal(six.cfs, '10,800 cfs');
@@ -160,7 +160,7 @@ describe('forecast cards: rounded text, exact stored values (C1, PA-12)', () => 
         const f = posts[0].body.forecasts;
         assert.equal(f.length, 4);
         for (const x of f) {
-            assert.ok(x.source === 'NWS' || x.source === 'NWS+EF', 'source is not a display label: ' + x.source);
+            assert.equal(x.source, 'NWS', 'source is not a display label: ' + x.source);
             assert.equal(x.predictedCFS, 10812, 'posted flow is not rounded');
             assert.equal(x.predictedStage, B.estimateLFStage(10812), 'posted stage is the exact value');
         }
@@ -533,5 +533,23 @@ describe('v39.22: the Little Falls forecast is used when the Point of Rocks fore
         const f = await run({ [LF]: { q: 10000, forecast: sloped(10, 0.05, 'time') }, [POR]: { q: 8000 } });
         assert.equal(el('gf-forecast-source').textContent, 'No Weather Service forecast. Rough projection.');
         assert.equal(f.length, 0);
+    });
+});
+
+// v39.23 (TODO A3o): the forecast does not use Edwards Ferry. Even if an Edwards Ferry forecast were present in
+// `data`, the forecast values, the posted source and the hover text are those of the Weather Service forecast alone.
+describe('v39.23: an Edwards Ferry forecast has no effect on the forecast', () => {
+    it('setNws(10812) plus an in-range Edwards Ferry forecast: source NWS, values unchanged, plain hover text', async () => {
+        setNws(10812);
+        const d = B.store.data;
+        d['01644148'] = { forecast: { data: Array.from({ length: 100 }, (_, i) => ({ validTime: iso(Date.now() + (i - 4) * 3600000), primary: 9.0, secondary: 0 })) } };
+        B.updateForecastPeriods(gfEst(10812));
+        await tickN();
+        assert.equal(posts.length, 1);
+        for (const x of posts[0].body.forecasts) {
+            assert.equal(x.source, 'NWS');
+            assert.equal(x.predictedCFS, 10812);
+        }
+        assert.equal(el('gf-forecast-source').title, 'National Weather Service forecast (arrival time varies with flow)');
     });
 });

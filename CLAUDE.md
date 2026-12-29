@@ -121,10 +121,9 @@ LF; corrections naturally absorb ungauged tributary and withdrawal signal.
 Works differently from nowcast — uses NWS predictions for the *downstream* gauge (Little Falls) rather
 than pushing upstream readings forward. For each future hour: takes NWS LF forecast, offsets by
 GF-to-LF travel time (~6.5h baseline, flow-adjusted), applies additive bias correction (gap between
-current NWS LF forecast and actual observed LF). The code also holds a branch that blends an NWS EF
-forecast (same logistic weight as nowcast), but that branch never runs: Edwards Ferry (`01644148`) is
-not in `NWS_LIDS`, so no EF forecast is ever requested and the blend's weight is zero today (corrected
-2026-12-10; TODO A3o, to be decided with the D26 comparison). The NWS path runs when either forecast arrived (`hasNWSForecast = hasPoRForecast || lfUsable`, v39.22;
+current NWS LF forecast and actual observed LF). The forecast does not use Edwards Ferry: a branch that
+would have blended an NWS EF forecast never ran (`01644148` is not in `NWS_LIDS`) and was removed in v39.23
+(TODO A3o; no value changed). The NWS path runs when either forecast arrived (`hasNWSForecast = hasPoRForecast || lfUsable`, v39.22;
 through v39.21 it needed the PoR forecast): the LF forecast is used whenever present; with only the PoR
 forecast it falls back to the NWS PoR forecast; with neither, linear extrapolation.
 
@@ -140,7 +139,7 @@ The only skill baseline is **persistence** (observed LF). The two NWS baselines 
 v37.16: on the model's own clock the bias-corrected one IS the model and the raw one is the model
 minus a batch constant, so the "vs NWS" delta could never be informative. Their counters are frozen
 as an audit trail. **The 48h forecast has no independent content beyond a time-shift of the
-bias-corrected NWS LF forecast** (the EF blend in the code never runs, see above) — say so rather than
+bias-corrected NWS LF forecast** (the forecast does not use Edwards Ferry, see above) — say so rather than
 implying skill.
 **Nothing in the forecast path feeds the estimate, the EMA bins, or the correction.**
 
@@ -149,7 +148,9 @@ implying skill.
 Client estimation: `src/estimation/great-falls.js`. Forecast UI: `src/ui/great-falls-ui.js`.
 NWS integration: `src/estimation/nws.js`. Learning UI: `src/ui/learning-ui.js`.
 
-## Current Model Parameters (v39.22)
+## Current Model Parameters (v39.23)
+
+- **The forecast's dead Edwards Ferry branch removed (v39.23, client only; no forecast value changes)**: `updateForecastPeriods` no longer reads `data['01644148'].forecast`, blends, or labels `NWS+EF`; every forecast period has `source: 'NWS'` (or `extrapolated`), and `forecastCFS = gfAtTime.cfs`. `forecast-format.js` lost the `NWS+EF` case and its hover text. The branch never ran (`01644148` is not in `NWS_LIDS`). Proof: the D26 harness output is byte-identical before and after on 764 archived hours; `test/clean-screen-behaviour.test.mjs` injects an in-range Edwards Ferry forecast and requires no effect (it failed on v39.22); `test/v39-23-ef-forecast-removed.test.mjs` is a source guard. The estimate's own Edwards Ferry blend (`getEFWeight`, `EF_MODEL`) is unchanged. Plan `analysis/v39.23-remove-ef-forecast-branch-plan-2026-12-29.md` (version 2) and its audit. `SERVER_VERSION` stays v39.16.
 
 - **The Little Falls forecast is used whenever it arrives (v39.22, client only; the estimate is unchanged)**: `updateForecastPeriods` opens the Weather Service path when either series arrived: `hasNWSForecast = hasPoRForecast || lfUsable`, where `lfUsable` needs a Little Falls series with at least one readable `validTime`; `porPoints` is built from `porForecast?.data || []`. Through v39.21 the path needed the Point of Rocks series, so when only that request failed the page showed the rough projection, the line "No Weather Service forecast" (false in that case) and posted nothing; now it shows and posts the normal Little Falls forecast (`source: 'NWS'`, `travelApplied: true`). The other cases are unchanged; in the normal case (both forecasts) the forecasts are byte-identical before and after on the 764 archived D26 hours (D26 harness rerun; the archive holds only that case, the PoR-only case rests on T2). Tests: `test/clean-screen-behaviour.test.mjs` T1 (fails on v39.21), T2, T4. Plan `analysis/v39.22-forecast-path-plan-2026-12-29.md` (version 2) and its audit. `SERVER_VERSION` stays v39.16. Not verified on a real screen (the case cannot be produced on the live site on demand).
 

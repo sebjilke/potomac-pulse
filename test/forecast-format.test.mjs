@@ -34,12 +34,13 @@ describe('forecastTrend (PA-5)', () => {
 });
 
 describe('source labels (PA-9, PA-11)', () => {
-    it('NWS and NWS+EF share one visible line; the EF blend is in the hover text only', () => {
-        const a = forecastSourceLabel('NWS'), b = forecastSourceLabel('NWS+EF');
+    it('NWS: one visible line and the plain hover text; since v39.23 no source value names Edwards Ferry', () => {
+        const a = forecastSourceLabel('NWS');
         assert.equal(a.text, 'Source: National Weather Service forecast');
-        assert.equal(b.text, a.text);
         assert.equal(a.title, 'National Weather Service forecast (arrival time varies with flow)');
-        assert.equal(b.title, 'National Weather Service forecast, blended with the Edwards Ferry forecast (arrival time varies with flow)');
+        for (const s of ['NWS', 'NWS+EF', 'anything', undefined]) {
+            assert.deepEqual(forecastSourceLabel(s), a, `source ${s} reads as the Weather Service forecast`);
+        }
     });
     it('extrapolated: the line and the hover text are not the NWS text', () => {
         const x = forecastSourceLabel('extrapolated');
@@ -51,10 +52,10 @@ describe('source labels (PA-9, PA-11)', () => {
         const now = { isCurrent: true, source: 'estimate' };
         assert.equal(forecastSourceLine([now, { source: 'extrapolated' }, { source: 'extrapolated' }]).text, 'No Weather Service forecast. Rough projection.');
         assert.equal(forecastSourceLine([now, { source: 'NWS' }]).text, 'Source: National Weather Service forecast');
-        assert.match(forecastSourceLine([now, { source: 'NWS' }, { source: 'NWS+EF' }]).title, /Edwards Ferry/);
+        assert.doesNotMatch(forecastSourceLine([now, { source: 'NWS' }, { source: 'NWS+EF' }]).title, /Edwards Ferry/);
     });
     it('no jargon abbreviations in any visible source text', () => {
-        for (const s of ['NWS', 'NWS+EF', 'extrapolated']) assert.ok(!/\bNWS\b|\bEF\b/.test(forecastSourceLabel(s).text));
+        for (const s of ['NWS', 'extrapolated']) assert.ok(!/\bNWS\b|\bEF\b/.test(forecastSourceLabel(s).text));
     });
 });
 
@@ -69,9 +70,9 @@ describe('tooltip scope (PA-4)', () => {
 
 describe('nothing is mutated', () => {
     it('a frozen period is untouched by the helpers', () => {
-        const p = Object.freeze({ cfs: 10812, stage: 6.4321, source: 'NWS+EF' });
+        const p = Object.freeze({ cfs: 10812, stage: 6.4321, source: 'NWS' });
         roundForecastCfs(p.cfs); forecastSourceLabel(p.source); forecastTrend(p.cfs, 10000);
         forecastSourceLine(Object.freeze([p]));
-        assert.deepEqual({ ...p }, { cfs: 10812, stage: 6.4321, source: 'NWS+EF' });
+        assert.deepEqual({ ...p }, { cfs: 10812, stage: 6.4321, source: 'NWS' });
     });
 });

@@ -26,31 +26,30 @@ export function forecastTrend(cfs, nowCfs) {
 }
 
 const TITLE_NWS = 'National Weather Service forecast (arrival time varies with flow)';
-const TITLE_NWS_EF = 'National Weather Service forecast, blended with the Edwards Ferry forecast (arrival time varies with flow)';
 const TITLE_TREND = 'No National Weather Service forecast available. A rough projection from the current estimate and the upstream reading.';
 
 /**
- * Plain-language source for a forecast period's `source` value ('NWS', 'NWS+EF', 'extrapolated').
+ * Plain-language source for a forecast period's `source` value ('NWS' or 'extrapolated'; any other value reads as
+ * 'NWS').
  * `text` is the one line shown under the cards; `title` is the longer hover text (also used on each card).
  * @param {string} source
  * @returns {{text: string, title: string}}
  */
 export function forecastSourceLabel(source) {
     if (source === 'extrapolated') return { text: 'No Weather Service forecast. Rough projection.', title: TITLE_TREND };
-    if (source === 'NWS+EF') return { text: 'Source: National Weather Service forecast', title: TITLE_NWS_EF };
     return { text: 'Source: National Weather Service forecast', title: TITLE_NWS };
 }
 
 /**
  * The single source line for the set of periods shown. 'extrapolated' wins only when every future period is
- * extrapolated; the hover text names the Edwards Ferry blend when any period used it.
+ * extrapolated; otherwise the Weather Service line.
  * @param {Array<{source?: string, isCurrent?: boolean}>} periods
  * @returns {{text: string, title: string}}
  */
 export function forecastSourceLine(periods) {
     const future = periods.filter((p) => !p.isCurrent);
     if (future.length > 0 && future.every((p) => p.source === 'extrapolated')) return forecastSourceLabel('extrapolated');
-    return forecastSourceLabel(future.some((p) => p.source === 'NWS+EF') ? 'NWS+EF' : 'NWS');
+    return forecastSourceLabel('NWS');
 }
 
 /**

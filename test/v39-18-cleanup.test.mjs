@@ -55,7 +55,7 @@ describe('v39.18 item 3 (A8): the 90% CI row and its helpers are gone; the band 
 describe('v39.18 item 4 (A3o): the Edwards Ferry forecast blend never runs, and the appendix says so', () => {
     it('the old sentence is gone and the premise holds', () => {
         assert.ok(!appendix.includes('When EF forecast data is available'));
-        assert.ok(appendix.includes('### 8.5 Ensemble Blending for Forecasts (not active)'));
+        assert.ok(appendix.includes('### 8.5 Edwards Ferry and the Forecast')); // v39.23: the branch was removed (A3o)
         assert.ok(!appendix.includes('an Edwards Ferry blend that is under 1%'));
         assert.ok(!appendix.includes('small Edwards Ferry blend that is negligible'));
         assert.ok(appendix.includes('falls back to the Point of Rocks forecast'));
