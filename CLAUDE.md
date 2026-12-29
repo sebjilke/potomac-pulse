@@ -124,8 +124,9 @@ GF-to-LF travel time (~6.5h baseline, flow-adjusted), applies additive bias corr
 current NWS LF forecast and actual observed LF). The code also holds a branch that blends an NWS EF
 forecast (same logistic weight as nowcast), but that branch never runs: Edwards Ferry (`01644148`) is
 not in `NWS_LIDS`, so no EF forecast is ever requested and the blend's weight is zero today (corrected
-2026-12-10; TODO A3o, to be decided with the D26 comparison). Falls back to NWS PoR forecast if LF
-unavailable, or linear extrapolation if no NWS data at all.
+2026-12-10; TODO A3o, to be decided with the D26 comparison). The whole NWS path runs only when a PoR forecast exists (`hasNWSForecast = hasPoRForecast`): inside
+it, a missing LF forecast falls back to the NWS PoR forecast; without a PoR forecast it uses linear
+extrapolation, even when an LF forecast exists (corrected 2026-12-29, v39.21).
 
 **Validation**: Stored as `gf_forecast_pending` → validated when water arrives at LF, i.e. at
 `targetTime + GF→LF travel`, NOT at `targetTime` (v37.16 — through v37.15 the validator omitted the
@@ -148,7 +149,9 @@ implying skill.
 Client estimation: `src/estimation/great-falls.js`. Forecast UI: `src/ui/great-falls-ui.js`.
 NWS integration: `src/estimation/nws.js`. Learning UI: `src/ui/learning-ui.js`.
 
-## Current Model Parameters (v39.20)
+## Current Model Parameters (v39.21)
+
+- **Forecast fallback described correctly (v39.21, client only, text only; the estimate, the forecast and the screen are unchanged)**: Technical Appendix 8.5 and 8.7 (and the "Forecast (48h)" paragraph above) now say what the code does: `updateForecastPeriods` takes the Weather Service path only when a Point of Rocks forecast exists (`hasNWSForecast = hasPoRForecast`); inside it, a missing Little Falls forecast falls back to the Point of Rocks forecast; without a Point of Rocks forecast it uses linear extrapolation even when a Little Falls forecast exists. Found by the plan audit of TODO D26 (`analysis/d26_forecast_comparison_2026-12-29/PLAN_AUDIT.md`, finding 6). `SERVER_VERSION` stays v39.16.
 
 - **llms.txt and an appendix correction (v39.20, client only, text only; the estimate, the forecast and the screen are unchanged)**: a new plain-text summary of the app for AI tools, `public/llms.txt` (served at `/llms.txt`; what the app shows, how the estimate works, why one gauge can mislead, the limits, links), and a correction in Technical Appendix section 4: Edwards Ferry is about 16 river miles above Great Falls (13.6 miles in a straight line by the USGS site coordinates), not "~2-3 miles" as that one sentence said. The estimate, the forecast and the screen are unchanged. `public/` is copied to the site root by Vite; `.txt` is not in the precache globs, so the service worker does not store it. `test/seo-basics.test.mjs` checks that `llms.txt` starts with the app name and a summary line, links the canonical URL, carries no version number and gives Edwards Ferry as about 16 river miles; keep its facts in step with the app when they change. The service worker no longer answers `/llms.txt` with the app page (added to `navigateFallbackDenylist` in `vite.config.js`, like `robots.txt` and `sitemap.xml`; tested in `test/sw-runtime-caching.test.mjs` 8b and `test/seo-basics.test.mjs`). `SERVER_VERSION` stays v39.16.
 
